@@ -1,0 +1,16 @@
+alfieri-science-pro/
+│
+├── index.html                  ← App completa (HTML + CSS + JS inline)
+├── manifest.json               ← Configurazione PWA (nome, icone, colori, shortcut)
+├── sw.js                       ← Service Worker (cache statica + runtime + offline)
+├── offline.html                ← Pagina di fallback quando sei offline
+│
+├── favicon.ico                 ← Icona classica (16/32 px)
+├── favicon.png                 ← Icona PNG generica
+│
+└── icons/                      ← Icone PWA
+    ├── icon-180.png            ← iOS apple-touch-icon (180×180)
+    ├── icon-192.png            ← Android/Chrome (192×192)
+    ├── icon-512.png            ← Splash / install (512×512)
+    ├── icon-192-maskable.png   ← Adattiva Android (192×192)
+    └── icon-512-maskable.png   ← Adattiva Android (512×512)

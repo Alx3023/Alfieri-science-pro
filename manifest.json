@@ -1,0 +1,25 @@
+{
+  "name": "ALFIERI SCIENCE PRO",
+  "short_name": "Alfieri Sci",
+  "description": "Advanced Mathematics & Physics Solver",
+  "lang": "it",
+  "dir": "ltr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#000000",
+  "theme_color": "#FF9F0A",
+  "categories": ["education", "productivity", "utilities"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-192-maskable.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Calcolatrice", "short_name": "Calcola", "url": "./index.html#calc", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Equazioni", "short_name": "Equazioni", "url": "./index.html#eq", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Fisica", "short_name": "Fisica", "url": "./index.html#phys", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

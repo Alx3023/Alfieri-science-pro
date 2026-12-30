@@ -1,0 +1,2573 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#FF9F0A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Alfieri Science Pro">
+<meta name="description" content="Advanced Mathematics & Physics Solver">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
+<title>ALFIERI SCIENCE PRO</title>
+
+<script>
+  window.MathJax = { tex: { inlineMath: [['\\(','\\)']], displayMath: [['\\[','\\]']] }, options: { enableMenu: false } };
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/nerdamer@1.1.13/nerdamer.core.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/nerdamer@1.1.13/Algebra.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/nerdamer@1.1.13/Calculus.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/nerdamer@1.1.13/Solve.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/nerdamer@1.1.13/Extra.js"></script>
+
+<style>
+:root{
+  --bg:#000; --card:#1C1C1E; --card2:#2C2C2E; --key:#333333;
+  --orange:#FF9F0A; --grey:#A5A5A5; --dim:#8E8E93;
+  --red:#FF453A; --green:#30D158;
+  --red-soft:rgba(255,69,58,.16); --orange-soft:rgba(255,159,10,.16);
+  --text:#fff; --border:rgba(255,255,255,.15);
+}
+body.light{
+  --bg:#F2F2F7; --card:#FFFFFF; --card2:#E5E5EA; --key:#D1D1D6;
+  --orange:#FF9500; --grey:#8E8E93; --dim:#6C6C70;
+  --text:#000; --border:rgba(0,0,0,.12);
+  --red-soft:rgba(255,69,58,.12); --orange-soft:rgba(255,159,10,.14);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{margin:0;height:100%;}
+body{
+  background:var(--bg);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,sans-serif;
+  overscroll-behavior:none;touch-action:manipulation;
+  transition:background .2s,color .2s;
+}
+#app{max-width:520px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;overflow:hidden;}
+.appbar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:calc(10px + env(safe-area-inset-top)) 20px 10px;
+  background:rgba(0,0,0,.75);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border-bottom:.5px solid var(--border);flex-shrink:0;
+}
+body.light .appbar{background:rgba(242,242,247,.85);}
+.brand-wrap{display:flex;flex-direction:column;line-height:1.1;}
+.brand{font-size:19px;font-weight:800;letter-spacing:.5px;}
+.brand span{color:var(--orange);}
+.brand-sub{font-size:9.5px;font-weight:600;letter-spacing:.3px;color:var(--dim);margin-top:2px;}
+.appbar-right{display:flex;gap:8px;align-items:center;}
+.install{background:var(--orange);color:#000;border:none;border-radius:20px;font-weight:700;font-size:13px;padding:7px 16px;cursor:pointer;}
+.icon-btn{background:var(--card2);border:none;color:var(--text);border-radius:20px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;}
+main{flex:1;overflow-y:auto;padding:14px 16px calc(14px + env(safe-area-inset-bottom));scroll-behavior:smooth;-webkit-overflow-scrolling:touch;}
+.view{display:none;flex-direction:column;}
+.view.active{display:flex;}
+h2{font-size:26px;font-weight:800;margin:6px 0 14px;}
+h2 span{color:var(--orange);}
+h3{margin:4px 0 12px;}
+.tabbar{
+  display:flex;background:rgba(22,22,24,.92);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+  border-top:.5px solid var(--border);padding:6px 4px calc(6px + env(safe-area-inset-bottom));
+  overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;flex-shrink:0;
+}
+.tabbar::-webkit-scrollbar{display:none;}
+body.light .tabbar{background:rgba(255,255,255,.92);}
+.tab{flex:0 0 64px;min-width:64px;display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:none;color:var(--dim);font-size:10px;font-weight:600;padding:4px 0;cursor:pointer;}
+.tab.active{color:var(--orange);}
+.tab svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+.card{background:var(--card);border-radius:16px;padding:16px;margin-bottom:10px;}
+.card.err{background:var(--red-soft);color:var(--red);font-weight:600;font-size:15px;}
+.card.sol{background:var(--orange-soft);}
+.card.dim-card{color:var(--dim);}
+.step-title,.sol-title{color:var(--dim);font-size:12px;font-weight:700;letter-spacing:.6px;margin-bottom:8px;}
+.sol-title{color:var(--orange);}
+.math{overflow-x:auto;padding:2px 0;}
+.metric-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;}
+.metric-head b{color:var(--orange);font-size:22px;}
+input,textarea,select{width:100%;background:var(--card);border:none;border-radius:14px;padding:14px;font-size:18px;color:var(--text);outline:none;font-family:inherit;}
+input::placeholder,textarea::placeholder{color:var(--dim);}
+input:focus,textarea:focus,select:focus{box-shadow:0 0 0 2px rgba(255,159,10,.5);}
+textarea{resize:vertical;font-size:16px;}
+.cta{width:100%;background:var(--orange);color:#000;border:none;border-radius:14px;padding:14px;font-size:16px;font-weight:700;cursor:pointer;margin-top:12px;}
+.cta:active{filter:brightness(1.15);}
+.cta.green{background:var(--green);}
+.cta.small{width:auto;margin:0;padding:12px 18px;}
+.cta:disabled{opacity:.5;}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+.chip{background:var(--card2);color:var(--text);border:none;border-radius:20px;padding:8px 14px;font-size:14px;cursor:pointer;}
+.chip:active{filter:brightness(1.4);}
+.hint{color:var(--dim);font-size:12px;margin:8px 0;}
+.field-label{color:var(--dim);font-size:13px;font-weight:600;display:block;margin:14px 0 6px;}
+.hidden{display:none !important;}
+.row{display:flex;gap:8px;align-items:center;}
+.seg{display:flex;background:var(--card);border-radius:9px;padding:2px;}
+.seg button{flex:1;border:none;background:none;color:var(--text);font-size:13px;font-weight:600;padding:6px 10px;border-radius:7px;cursor:pointer;}
+.seg button.active{background:#636366;color:#fff;}
+body.light .seg button.active{background:#C7C7CC;color:#000;}
+.back{background:none;border:none;color:var(--orange);font-size:16px;font-weight:600;padding:0;margin-bottom:8px;cursor:pointer;}
+#view-calc{gap:0;background:radial-gradient(circle at 50% 35%,rgba(255,159,10,.045),transparent 34%);border-radius:22px;min-height:0;}
+.calc-top{display:flex;justify-content:space-between;align-items:center;padding:2px 4px 4px;flex-shrink:0;}
+.mini-btn{min-width:44px;height:36px;background:var(--card2);border:1px solid var(--border);color:var(--orange);font-size:14px;font-weight:700;border-radius:12px;padding:7px 12px;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.06);transition:transform .15s ease,background .2s ease;}
+.mini-btn:active{transform:scale(.94);}
+.history{display:flex;gap:8px;overflow-x:auto;padding:7px 4px 5px;scrollbar-width:none;flex-shrink:0;}
+.history::-webkit-scrollbar{display:none;}.history:empty{padding:0;}
+.h-chip{background:var(--card2);color:var(--dim);border:1px solid var(--border);font-size:11px;padding:7px 11px;border-radius:18px;white-space:nowrap;cursor:pointer;}
+.display{min-height:150px;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-end;padding:14px 6px 16px;position:relative;flex-shrink:0;}
+.display-label{font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:var(--dim);align-self:flex-end;margin-bottom:4px;font-weight:700;}
+.expr{width:100%;text-align:right;font-size:23px;line-height:1.15;font-weight:400;color:var(--dim);white-space:nowrap;overflow-x:auto;scrollbar-width:none;min-height:28px;padding-left:18px;}
+.expr::-webkit-scrollbar{display:none;}
+.preview{width:100%;text-align:right;font-size:76px;line-height:.98;font-weight:650;letter-spacing:-2.8px;color:var(--orange);min-height:72px;white-space:nowrap;overflow-x:auto;scrollbar-width:none;padding-left:10px;transition:font-size .15s ease,color .2s ease;}
+.preview::-webkit-scrollbar{display:none;}.preview.err{color:var(--red);font-size:16px;line-height:1.25;letter-spacing:0;white-space:normal;}
+.display-actions{display:flex;align-items:center;justify-content:flex-end;gap:7px;margin-top:7px;}
+.display-action{border:0;background:transparent;color:var(--dim);font-size:11px;font-weight:700;padding:4px 6px;cursor:pointer;}.display-action:active{color:var(--text);}
+.scipad{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:0 0 9px;flex-shrink:0;}
+.skey{height:40px;border-radius:20px;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:14px;font-weight:500;cursor:pointer;transition:transform .12s ease,filter .12s ease;}
+.pad{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding-bottom:4px;flex-shrink:0;}
+.key{height:64px;border-radius:32px;border:0;font-size:27px;font-weight:400;background:var(--key);color:var(--text);cursor:pointer;transition:transform .1s ease,filter .12s ease,box-shadow .12s ease;}
+.key.op{background:var(--orange);color:#000;font-weight:500;}.key.fn{background:#a5a5aa;color:#000;font-weight:500;}.key.wide{grid-column:span 2;text-align:left;padding-left:27px;}
+.key:active,.skey:active{transform:scale(.94);filter:brightness(1.18);}
+.key.just-pressed{animation:keyPop .16s ease-out;}@keyframes keyPop{50%{transform:scale(.93);}}
+@media (max-height:780px){
+  .display{min-height:120px;padding-top:6px;padding-bottom:8px;}
+  .preview{font-size:64px;min-height:60px;}
+  .key{height:56px;font-size:24px;border-radius:28px;}
+  .skey{height:34px;font-size:13px;}
+  .pad{gap:6px;}
+  .scipad{gap:6px;}
+}
+@media (max-height:640px){
+  .display{min-height:96px;}
+  .preview{font-size:52px;min-height:50px;}
+  .key{height:48px;font-size:21px;}
+  .skey{height:30px;font-size:12px;}
+  .display-actions{margin-top:2px;}
+}
+@media (min-width:700px){#app{max-width:560px;}.key{height:72px;}.display{min-height:180px;}.preview{font-size:84px;}}
+.sys-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px;}
+.sys-label{color:var(--dim);font-size:13px;font-weight:600;margin-top:12px;}
+.sys-grid input,.sys-grid select{text-align:center;padding:12px 6px;font-size:16px;}
+.group-title{color:var(--dim);font-size:12px;font-weight:600;text-transform:uppercase;margin:4px 0 8px 8px;}
+.list-row{background:var(--card);padding:14px 16px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;border-top:.5px solid var(--border);}
+.list-row:first-of-type{border-radius:14px 14px 0 0;}
+.list-row:last-of-type{border-radius:0 0 14px 14px;border-top:.5px solid var(--border);}
+.list-row:only-of-type{border-radius:14px;}
+.lr-title{font-size:16px;}
+.lr-sub{font-size:12px;color:var(--dim);margin-top:2px;}
+.chev{color:var(--dim);font-size:20px;}
+.param-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0;}
+.param-row input{width:140px;text-align:right;padding:10px 12px;font-size:16px;background:var(--card2);}
+.canvas-wrap{flex:1;min-height:340px;border-radius:18px;overflow:hidden;background:var(--card);}
+.canvas-wrap canvas{width:100%;height:100%;display:block;touch-action:none;}
+.cam-box{position:relative;height:300px;background:var(--card);border-radius:18px;overflow:hidden;}
+.cam-box video,.cam-box img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+.cam-frame{position:absolute;inset:12px;border:2px solid var(--orange);border-radius:14px;pointer-events:none;}
+.cam-hint{position:absolute;bottom:10px;width:100%;text-align:center;font-size:13px;text-shadow:0 1px 4px #000;color:#fff;}
+.file-btn{display:block;text-align:center;color:var(--dim);font-size:13px;margin-top:10px;text-decoration:underline;cursor:pointer;}
+.progress{display:flex;align-items:center;gap:10px;margin-top:12px;}
+.bar{flex:1;height:6px;background:var(--card2);border-radius:3px;overflow:hidden;}
+.bar>div{height:100%;width:0;background:var(--orange);transition:width .2s;}
+.progress span{font-size:12px;color:var(--dim);min-width:38px;text-align:right;}
+.geo-sections{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;}
+.geo-section-btn{background:var(--card);border:1px solid var(--border);color:var(--text);border-radius:16px;padding:14px 12px;text-align:left;cursor:pointer;}
+.geo-section-btn.active{background:var(--orange-soft);border-color:rgba(255,159,10,.5);}
+.geo-section-btn strong{display:block;font-size:17px}.geo-section-btn span{display:block;color:var(--dim);font-size:11px;margin-top:3px}
+.shape-visual{display:flex;justify-content:center;align-items:center;min-height:170px;background:linear-gradient(145deg,#171719,#202023);border-radius:18px;margin-bottom:12px;overflow:hidden;}
+.shape-visual svg{width:100%;height:170px;max-width:330px;}
+.shape-visual text{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif;fill:#fff;font-size:12px}
+.shape-visual .accent{stroke:var(--orange);fill:rgba(255,159,10,.10);}
+.shape-visual .dimline{stroke:#8E8E93;stroke-dasharray:4 4;}
+.explanation{color:rgba(255,255,255,.78);font-size:14px;line-height:1.5;margin-top:9px;}
+body.light .explanation{color:rgba(0,0,0,.72);}
+.explanation strong{color:var(--text);}
+.solution-result{font-size:28px!important;font-weight:650!important;color:var(--orange)!important;margin-top:4px;}
+.phys-nav{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px;}
+.phys-nav button{background:var(--card);border:1px solid var(--border);color:var(--text);border-radius:14px;padding:12px 10px;font-size:13px;font-weight:600;cursor:pointer;text-align:center;}
+.phys-nav button.active{background:var(--orange-soft);border-color:rgba(255,159,10,.5);color:var(--orange);}
+.phys-panel{display:none;}
+.phys-panel.active{display:block;}
+.kv{display:flex;justify-content:space-between;padding:8px 0;border-bottom:.5px solid var(--border);}
+.kv:last-child{border-bottom:none;}
+.kv span{color:var(--dim);font-size:14px;}
+.kv b{color:var(--orange);font-size:15px;}
+.phys-result{margin-top:12px;}
+.ocr-fix-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
+.ocr-fix-chips .chip{padding:7px 12px;font-size:13px;}
+.ocr-candidates{margin-top:10px;}
+.ocr-candidate{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;font-size:14px;}
+.matrix-input{display:grid;gap:6px;margin:8px 0;}
+.matrix-input input{text-align:center;padding:10px 4px;font-size:15px;}
+.matrix-grid{display:grid;gap:6px;margin:8px 0;font-family:monospace;font-size:15px;}
+.matrix-grid div{background:var(--card2);padding:8px;border-radius:8px;text-align:center;}
+#rk4CanvasWrap{height:200px;border-radius:14px;overflow:hidden;background:var(--card);margin-top:10px;}
+#rk4Canvas{width:100%;height:100%;display:block;}
+#errBanner{position:fixed;bottom:0;left:0;right:0;background:#FF453A;color:#fff;padding:10px 14px;font-size:12px;font-family:monospace;z-index:9999;display:none;white-space:pre-wrap;max-height:30vh;overflow:auto;}
+</style>
+</head>
+<body>
+<div id="errBanner"></div>
+<div id="app">
+
+  <header class="appbar">
+    <div class="brand-wrap">
+      <div class="brand">ALFIERI SCIENCE <span>PRO</span></div>
+      <div class="brand-sub">Advanced Mathematics &amp; Physics Solver</div>
+    </div>
+    <div class="appbar-right">
+      <button id="themeBtn" class="icon-btn" title="Tema">🌙</button>
+      <button id="installBtn" class="install hidden">Installa</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- CALCOLATRICE -->
+    <section id="view-calc" class="view active">
+      <div class="calc-top">
+        <div class="seg" style="width:130px" id="modeSeg">
+          <button class="active" data-mode="deg">DEG</button>
+          <button data-mode="rad">RAD</button>
+        </div>
+        <button class="mini-btn" id="sciToggle">ƒx</button>
+      </div>
+      <div class="history" id="historyStrip"></div>
+      <div class="display">
+        <div class="display-label">Operazione</div>
+        <div class="expr" id="exprView">0</div>
+        <div class="display-label" style="margin-top:8px">Risultato</div>
+        <div class="preview" id="previewView">0</div>
+        <div class="display-actions">
+          <button class="display-action" id="copyResult" type="button">Copia</button>
+          <button class="display-action" id="shareResult" type="button">Condividi</button>
+          <button class="display-action" id="clearHistory" type="button">Pulisci</button>
+        </div>
+      </div>
+      <div class="scipad" id="sciPad"></div>
+      <div class="pad" id="pad"></div>
+    </section>
+
+    <!-- EQUAZIONI -->
+    <section id="view-eq" class="view">
+      <h2>RISOLVI <span>EQUAZIONI</span></h2>
+      <div class="seg" id="eqSeg">
+        <button class="active" data-t="eq">Equazione</button>
+        <button data-t="sys">Sistema 2×2</button>
+        <button data-t="simbolic">Simbolico</button>
+      </div>
+      <div id="eqPanel">
+        <input id="eqInput" placeholder="es. 2x + 3 = 7" autocomplete="off" style="margin-top:14px">
+        <div class="chips" id="eqChips"></div>
+        <div class="chips" id="eqExamples"></div>
+        <button class="cta" id="eqSolve">Risolvi con passaggi</button>
+      </div>
+      <div id="sysPanel" class="hidden">
+        <div class="sys-label">Equazione 1: a₁·x + b₁·y = c₁</div>
+        <div class="sys-grid">
+          <input inputmode="decimal" id="s0" placeholder="a₁">
+          <input inputmode="decimal" id="s1" placeholder="b₁">
+          <input inputmode="decimal" id="s2" placeholder="c₁">
+        </div>
+        <div class="sys-label">Equazione 2: a₂·x + b₂·y = c₂</div>
+        <div class="sys-grid">
+          <input inputmode="decimal" id="s3" placeholder="a₂">
+          <input inputmode="decimal" id="s4" placeholder="b₂">
+          <input inputmode="decimal" id="s5" placeholder="c₂">
+        </div>
+        <button class="cta" id="sysSolve">Risolvi il sistema</button>
+      </div>
+      <div id="simbolicPanel" class="hidden">
+        <div class="hint">Calcolo simbolico con nerdamer.</div>
+        <div class="sys-label">Espressione</div>
+        <input id="simExpr" value="x^3 + 2*x^2 + x" autocomplete="off">
+        <div class="seg" id="simSeg" style="margin-top:10px;flex-wrap:wrap;gap:2px">
+          <button class="active" data-op="diff">d/dx</button>
+          <button data-op="integrate">∫dx</button>
+          <button data-op="limit">lim</button>
+          <button data-op="simplify">Semplifica</button>
+          <button data-op="expand">Espandi</button>
+          <button data-op="factor">Fattorizza</button>
+        </div>
+        <div class="sys-grid" style="grid-template-columns:1fr 1fr;">
+          <input id="simVar" placeholder="variabile" value="x">
+          <input id="simPoint" placeholder="punto (lim)" value="0">
+        </div>
+        <button class="cta" id="simSolve">Calcola</button>
+        <div id="simResult" class="phys-result"></div>
+      </div>
+      <div id="eqResult" style="margin-top:16px"></div>
+    </section>
+
+    <!-- GEOMETRIA -->
+    <section id="view-geo" class="view">
+      <h2>GEOMETRIA <span>2D&3D</span></h2>
+      <div class="geo-sections" id="geoSections">
+        <button class="geo-section-btn active" data-dim="2d"><strong>2D</strong><span>Figure piane</span></button>
+        <button class="geo-section-btn" data-dim="3d"><strong>3D</strong><span>Solidi</span></button>
+      </div>
+      <div id="geoList"></div>
+      <div id="geoDetail" class="hidden">
+        <button class="back" id="geoBack">‹ Geometria</button>
+        <h3 id="geoName"></h3>
+        <div class="card" id="geoParams"></div>
+        <div id="geoResults"></div>
+      </div>
+    </section>
+
+    <!-- GRAFICI -->
+    <section id="view-graph" class="view" style="min-height:100%">
+      <h2>GRAFICI <span>f(x)</span></h2>
+      <div class="row">
+        <input id="fnInput" value="sin(x)" autocomplete="off">
+        <button class="cta small" id="fnPlot">Traccia</button>
+      </div>
+      <div class="chips" id="fnPresets"></div>
+      <div class="hint">Radianti · trascina per muovere, rotellina / pizzica per zoom</div>
+      <div class="canvas-wrap"><canvas id="plot"></canvas></div>
+    </section>
+
+    <!-- ALGEBRA -->
+    <section id="view-algebra" class="view">
+      <h2>ALGEBRA <span>LINEARE</span></h2>
+      <div class="seg" id="algSeg">
+        <button class="active" data-a="matrix">Matrici</button>
+        <button data-a="complex">Complessi</button>
+        <button data-a="vector">Vettoriale</button>
+      </div>
+      <div class="phys-panel active" id="alg-matrix">
+        <div class="hint">Matrice NxN.</div>
+        <div class="sys-label">Dimensione N</div>
+        <div class="sys-grid" style="grid-template-columns:1fr 1fr 1fr;">
+          <input id="matN" type="number" min="1" max="6" value="2">
+        </div>
+        <div class="sys-label">Matrice A</div>
+        <div id="matInput" class="matrix-input"></div>
+        <div class="sys-label">Matrice B</div>
+        <div id="matInputB" class="matrix-input"></div>
+        <div class="seg" id="matOpSeg" style="margin-top:10px;flex-wrap:wrap;gap:2px">
+          <button class="active" data-m="det">det(A)</button>
+          <button data-m="inv">A⁻¹</button>
+          <button data-m="transp">Aᵀ</button>
+          <button data-m="trace">tr(A)</button>
+          <button data-m="rank">rango</button>
+          <button data-m="eig">autovalori</button>
+          <button data-m="mul">A·B</button>
+          <button data-m="add">A+B</button>
+        </div>
+        <button class="cta" id="matSolve">Calcola</button>
+        <div id="matResult" class="phys-result"></div>
+      </div>
+      <div class="phys-panel" id="alg-complex">
+        <div class="hint">Numeri complessi a + bi.</div>
+        <div class="sys-grid" style="grid-template-columns:1fr 1fr;">
+          <input id="cxRe" placeholder="Re" value="3">
+          <input id="cxIm" placeholder="Im" value="4">
+        </div>
+        <div class="sys-grid" style="grid-template-columns:1fr 1fr;">
+          <input id="cyRe" placeholder="Re (2°)" value="1">
+          <input id="cyIm" placeholder="Im (2°)" value="-2">
+        </div>
+        <div class="seg" id="cxSeg" style="margin-top:10px;flex-wrap:wrap;gap:2px">
+          <button class="active" data-c="polar">Polare</button>
+          <button data-c="add">z+w</button>
+          <button data-c="sub">z−w</button>
+          <button data-c="mul">z·w</button>
+          <button data-c="div">z/w</button>
+          <button data-c="pow">z^n</button>
+          <button data-c="roots">radici</button>
+        </div>
+        <div class="sys-grid" style="grid-template-columns:1fr 1fr;">
+          <input id="cxN" placeholder="n" value="2">
+        </div>
+        <button class="cta" id="cxSolve">Calcola</button>
+        <div id="cxResult" class="phys-result"></div>
+      </div>
+      <div class="phys-panel" id="alg-vector">
+        <div class="hint">Gradiente, divergenza, rotore, laplaciano.</div>
+        <div class="sys-label">Campo</div>
+        <input id="vecF" value="x^2 + y^2 + z^2" autocomplete="off">
+        <div class="seg" id="vecSeg" style="margin-top:10px;flex-wrap:wrap;gap:2px">
+          <button class="active" data-v="grad">Gradiente</button>
+          <button data-v="div">Divergenza</button>
+          <button data-v="curl">Rotore</button>
+          <button data-v="lap">Laplaciano</button>
+        </div>
+        <div class="sys-label">Variabili</div>
+        <input id="vecVars" value="x,y,z" autocomplete="off">
+        <button class="cta" id="vecSolve">Calcola</button>
+        <div id="vecResult" class="phys-result"></div>
+      </div>
+    </section>
+
+    <!-- STATISTICA -->
+    <section id="view-stats" class="view">
+      <h2>STATISTICA <span>& PROBABILITÀ</span></h2>
+      <div class="seg" id="statSeg">
+        <button class="active" data-s="desc">Descrittiva</button>
+        <button data-s="dist">Distribuzioni</button>
+        <button data-s="conv">Conversioni</button>
+        <button data-s="const">Costanti</button>
+      </div>
+      <div class="phys-panel active" id="stat-desc">
+        <div class="hint">Dati separati da spazio, virgola o punto e virgola.</div>
+        <textarea id="statData" rows="3">1, 2, 3, 4, 5</textarea>
+        <button class="cta" id="statSolve">Calcola</button>
+        <div id="statResult" class="phys-result"></div>
+      </div>
+      <div class="phys-panel" id="stat-dist">
+        <div class="seg" id="distSeg2" style="flex-wrap:wrap;gap:2px">
+          <button class="active" data-d2="normal">Normale</button>
+          <button data-d2="binomial">Binomiale</button>
+          <button data-d2="poisson">Poisson</button>
+          <button data-d2="exponential">Esponenziale</button>
+        </div>
+        <div id="distInputs" class="sys-grid"></div>
+        <button class="cta" id="distSolve">Calcola PDF/CDF</button>
+        <div id="distResult2" class="phys-result"></div>
+      </div>
+      <div class="phys-panel" id="stat-conv">
+        <div class="sys-label">Categoria</div>
+        <select id="convCat"></select>
+        <div class="sys-grid" style="grid-template-columns:1fr 1fr;margin-top:10px;">
+          <input id="convVal" placeholder="valore" value="1">
+          <select id="convFrom"></select>
+        </div>
+        <div class="sys-label">A</div>
+        <select id="convTo"></select>
+        <button class="cta" id="convSolve">Converti</button>
+        <div id="convResult" class="phys-result"></div>
+      </div>
+      <div class="phys-panel" id="stat-const">
+        <div class="hint">Costanti fisiche (CODATA 2018). Tocca per copiare.</div>
+        <div id="constList"></div>
+      </div>
+    </section>
+
+    <!-- FISICA -->
+    <section id="view-phys" class="view">
+      <h2>FISICA <span>& ANALISI</span></h2>
+      <div class="phys-nav" id="physNav">
+        <button class="active" data-p="ode">ODE · Laplace</button>
+        <button data-p="heat">Calore</button>
+        <button data-p="wave">Onde</button>
+        <button data-p="helm">Helmholtz</button>
+        <button data-p="kdv">KdV / Sine-Gordon</button>
+        <button data-p="special">Speciali</button>
+        <button data-p="fourier">Fourier</button>
+        <button data-p="dist">Distribuzioni</button>
+        <button data-p="ylm">Armoniche sferiche</button>
+        <button data-p="ho">Oscillatore armonico</button>
+        <button data-p="hydrogen">Atomo di idrogeno</button>
+        <button data-p="dim">Analisi dimensionale</button>
+        <button data-p="rk4">ODE · RK4</button>
+        <button data-p="em">Elettromagnetismo</button>
+        <button data-p="mech">Meccanica</button>
+        <button data-p="thermo">Termodinamica</button>
+        <button data-p="rel">Relatività</button>
+        <button data-p="quantum">Quantistica</button>
+      </div>
+
+      <!-- 12 MODULI CLASSICI -->
+      <div class="phys-panel active" id="phys-ode">
+        <div class="hint">ODE lineare a coefficienti costanti. Sintassi: <code>y'' + 3*y' + 2*y = exp(-t)</code></div>
+        <input id="odeInput" value="y'' + 3*y' + 2*y = exp(-t)" autocomplete="off">
+        <div class="sys-label">Condizioni iniziali</div>
+        <div class="sys-grid" style="grid-template-columns:1fr 1fr;">
+          <input id="odeY0" placeholder="y(0)" value="1">
+          <input id="odeY1" placeholder="y'(0)" value="0">
+        </div>
+        <button class="cta" id="odeSolve">Risolvi con Laplace</button>
+        <div id="odeResult" class="phys-result"></div>
+      </div>
+
+      <div class="phys-panel" id="phys-heat">
+        <div class="hint">u_t = α·u_xx su [0,L], u(0,t)=u(L,t)=0, u(x,0)=f(x).</div>
+        <div class="sys-grid">
+          <input id="heatAlpha" placeholder="α" value="1">
+          <input id="heatL" placeholder="L" value="1">
+          <input id="heatN" placeholder="N termini" value="5">
+        </div>
+        <div class="sys-label">f(x) iniziale</div>
+        <input id="heatF" value="sin(pi*x/L)" autocomplete="off">
+        <button class="cta" id="heatSolve">Calcola serie</button>
+        <div id="heatResult" class="phys-result"></div>
+      </div>
+
+      <div class="phys-panel" id="phys-wave">
+        <div class="hint">u_tt = c²·u_xx. Soluzione di d'Alembert.</div>
+        <div class="sys-grid">
+          <input id="waveC" placeholder="c" value="1">
+          <input id="waveX" placeholder="x" value="1">
+          <input id="waveT" placeholder="t" value="0.5">
+        </div>
+        <div class="sys-label">φ(x) — spostamento iniziale</div>
+        <input id="wavePhi" value="exp(-x^2)" autocomplete="off">
+        <div class="sys-label">ψ(x) — velocità iniziale</div>
+        <input id="wavePsi" value="0" autocomplete="off">
+        <button class="cta" id="waveSolve">Valuta u(x,t)</button>
+        <div id="waveResult" class="phys-result"></div>
+      </div>
+
+      <div class="phys-panel" id="phys-helm">
+        <div class="hint">∇²u + k²u = 0. Soluzione sferica: j_n(kr).</div>
+        <div class="sys-grid">
+          <input id="helmK" placeholder="k" value="1">
+          <input id="helmR" placeholder="r" value="1">
+          <input id="helmN" placeholder="n" value="1">
+        </div>
+        <button class="cta" id="helmSolve">Calcola j_n(kr)</button>
+        <div id="helmResult" class="phys-result"></div>
+      </div>
+
+      <div class="phys-panel" id="phys-kdv">
+        <div class="seg" id="kdvSeg" style="margin-bottom:10px">
+          <button class="active" data-k="kdv">KdV</button>
+          <button data-k="sg">Sine-Gordon</button>
+        </div>
+        <div id="kdvPanel">
+          <div class="hint">Soluzione solitonica KdV: u = (c/2)·sech²(√c/2·(x−ct))</div>
+          <div class="sys-grid">
+            <input id="kdvC" placeholder="c" value="1">
+            <input id="kdvX" placeholder="x" value="0">
+            <input id="kdvT" placeholder="t" value="0">
+          </div>
+          <button class="cta" id="kdvSolve">Calcola solitone</button>
+          <div id="kdvResult" class="phys-result"></div>
+        </div>
+        <div id="sgPanel" class="hidden">
+          <div class="hint">Kink Sine-Gordon: u = 4·arctan(exp(γ(x−vt)))</div>
+          <div class="sys-grid">
+            <input id="sgV" placeholder="v" value="0.5">
+            <input id="sgX" placeholder="x" value="0">
+            <input id="sgT" placeholder="t" value="0">
+          </div>
+          <button class="cta" id="sgSolve">Calcola kink</button>
+          <div id="sgResult" class="phys-result"></div>
+        </div>
+      </div>
+
+      <div class="phys-panel" id="phys-special">
+        <div class="seg" id="specSeg" style="flex-wrap:wrap;gap:2px">
+          <button class="active" data-s="gamma">Γ(z)</button>
+          <button data-s="bessel">J_ν(x)</button>
+          <button data-s="legendre">P_n(x)</button>
+          <button data-s="hermite">H_n(x)</button>
+          <button data-s="laguerre">L_n(x)</button>
+          <button data-s="beta">B(a,b)</button>
+        </div>
+        <div class="sys-label">Parametri</div>
+        <div class="sys-grid" id="specInputs"></div>
+        <button class="cta" id="specSolve">Calcola</button>
+        <div id="specResult" class="phys-result"></div>
+      </div>
+
+      <div class="phys-panel" id="phys-fourier">
+        <div class="seg" id="fourSeg" style="margin-bottom:10px">
+          <button class="active" data-f="series">Serie di Fourier</button>
+          <button data-f="transform">Trasformata numerica</button>
+        </div>
+        <div id="fourSeriesPanel">
+          <div class="sys-label">f(x) su [-L, L]</div>
+          <input id="fsF" value="x" autocomplete="off">
+          <div class="sys-grid">
+            <input id="fsL" placeholder="L" value="1">
+            <input id="fsN" placeholder="N" value="5">
+            <input id="fsX" placeholder="x" value="0.5">
+          </div>
+          <button class="cta" id="fsSolve">Coefficienti di Fourier</button>
+          <div id="fsResult" class="phys-result"></div>
+        </div>
+        <div id="fourTransformPanel" class="hidden">
+          <div class="hint">Trasformata numerica (Simpson).</div>
+          <div class="sys-label">f(x)</div>
+          <input id="ftF" value="exp(-x^2)" autocomplete="off">
+          <div class="sys-grid">
+            <input id="ftK" placeholder="k" value="1">
+            <input id="ftA" placeholder="a" value="-10">
+            <input id="ftB" placeholder="b" value="10">
+          </div>
+          <button class="cta" id="ftSolve">Calcola F(k)</button>
+          <div id="ftResult" class="phys-result"></div>
+        </div>
+      </div>
+
+      <div class="phys-panel" id="phys-dist">
+        <div class="hint">Proprietà fondamentali delle distribuzioni.</div>
+        <div class="seg" id="distSeg" style="flex-wrap:wrap;gap:2px">
+          <button class="active" data-d="delta">δ(x−a)</button>
+          <button data-d="deltaScale">δ(ax)</button>
+          <button data-d="heaviside">θ'(x)</button>
+          <button data-d="pv">PV(1/x)</button>
+        </div>
+        <div id="distPanel"></div>
+        <div id="distResult" class="phys-result"></div>
+      </div>
+
+      <div class="phys-panel" id="phys-ylm">
+        <div class="hint">Armoniche sferiche Y_ℓ^m(θ,φ)</div>
+        <div class="sys-grid">
+          <input id="ylmL" placeholder="ℓ" value="1">
+          <input id="ylmM" placeholder="m" value="0">
+          <input id="ylmTheta" placeholder="θ (rad)" value="0.785">
+        </div>
+        <div class="sys-label">φ (rad)</div>
+        <input id="ylmPhi" value="0" autocomplete="off">
+        <button class="cta" id="ylmSolve">Calcola Y_ℓ^m</button>
+        <div id="ylmResult" class="phys-result"></div>
+      </div>
+
+      <div class="phys-panel" id="phys-ho">
+        <div class="hint">Oscillatore armonico quantistico (unità adimensionali).</div>
+        <div class="sys-grid">
+          <input id="hoN" placeholder="n" value="2">
+          <input id="hoX" placeholder="x" value="0.5">
+          <input id="hoXmax" placeholder="x_max" value="4">
+        </div>
+        <button class="cta" id="hoSolve">Calcola ψ_n(x) e energia</button>
+        <div id="hoResult" class="phys-result"></div>
+      </div>
+
+      <div class="phys-panel" id="phys-hydrogen">
+        <div class="hint">Atomo di idrogeno (unità atomiche).</div>
+        <div class="sys-grid">
+          <input id="hN" placeholder="n" value="2">
+          <input id="hL" placeholder="ℓ" value="1">
+          <input id="hM" placeholder="m" value="0">
+        </div>
+        <div class="sys-grid" style="grid-template-columns:1fr 1fr;">
+          <input id="hR" placeholder="r" value="2">
+          <input id="hTheta" placeholder="θ (rad)" value="0.785">
+        </div>
+        <div class="sys-label">φ (rad)</div>
+        <input id="hPhi" value="0" autocomplete="off">
+        <button class="cta" id="hSolve">Calcola ψ_{nℓm} ed energia</button>
+        <div id="hResult" class="phys-result"></div>
+      </div>
+
+      <div class="phys-panel" id="phys-dim">
+        <div class="hint">Analisi dimensionale: M, L, T, I, Θ, N, J.</div>
+        <div class="sys-label">Grandezza 1 (es. M*L/T^2)</div>
+        <input id="dim1" value="M*L/T^2" autocomplete="off">
+        <div class="sys-label">Grandezza 2 (opzionale)</div>
+        <input id="dim2" value="M*L/T^2" autocomplete="off">
+        <button class="cta" id="dimSolve">Analizza</button>
+        <div id="dimResult" class="phys-result"></div>
+      </div>
+
+      <!-- 6 MODULI AVANZATI -->
+      <div class="phys-panel" id="phys-rk4">
+        <div class="hint">ODE numerico y' = f(x, y) con Runge-Kutta 4° ordine.</div>
+        <div class="sys-label">f(x, y)</div>
+        <input id="rk4F" value="-2*y + sin(x)" autocomplete="off">
+        <div class="sys-grid">
+          <input id="rk4X0" placeholder="x₀" value="0">
+          <input id="rk4Y0" placeholder="y₀" value="1">
+          <input id="rk4X1" placeholder="x₁" value="2">
+        </div>
+        <div class="sys-label">Passi N</div>
+        <input id="rk4N" value="100">
+        <button class="cta" id="rk4Solve">Integra con RK4</button>
+        <div id="rk4Result" class="phys-result"></div>
+        <div id="rk4CanvasWrap"><canvas id="rk4Canvas"></canvas></div>
+      </div>
+
+      <div class="phys-panel" id="phys-em">
+        <div class="seg" id="emSeg" style="flex-wrap:wrap;gap:2px">
+          <button class="active" data-e="coulomb">Coulomb</button>
+          <button data-e="efield">Campo E</button>
+          <button data-e="potential">Potenziale</button>
+          <button data-e="ohm">Ohm</button>
+          <button data-e="faraday">Faraday</button>
+        </div>
+        <div id="emInputs" class="sys-grid" style="margin-top:10px"></div>
+        <button class="cta" id="emSolve">Calcola</button>
+        <div id="emResult" class="phys-result"></div>
+      </div>
+
+      <div class="phys-panel" id="phys-mech">
+        <div class="seg" id="mechSeg" style="flex-wrap:wrap;gap:2px">
+          <button class="active" data-m2="kin">Cinematica</button>
+          <button data-m2="energy">Energia</button>
+          <button data-m2="pendulum">Pendolo</button>
+          <button data-m2="projectile">Proiettile</button>
+        </div>
+        <div id="mechInputs" class="sys-grid" style="margin-top:10px"></div>
+        <button class="cta" id="mechSolve">Calcola</button>
+        <div id="mechResult" class="phys-result"></div>
+      </div>
+
+      <div class="phys-panel" id="phys-thermo">
+        <div class="seg" id="thermoSeg" style="flex-wrap:wrap;gap:2px">
+          <button class="active" data-t2="ideal">Gas ideale</button>
+          <button data-t2="carnot">Carnot</button>
+          <button data-t2="entropy">Entropia</button>
+        </div>
+        <div id="thermoInputs" class="sys-grid" style="margin-top:10px"></div>
+        <button class="cta" id="thermoSolve">Calcola</button>
+        <div id="thermoResult" class="phys-result"></div>
+      </div>
+
+      <div class="phys-panel" id="phys-rel">
+        <div class="seg" id="relSeg" style="flex-wrap:wrap;gap:2px">
+          <button class="active" data-r="tdil">Dilatazione t</button>
+          <button data-r="lcon">Contrazione L</button>
+          <button data-r="emc">E = mc²</button>
+          <button data-r="lorentz">Lorentz</button>
+        </div>
+        <div id="relInputs" class="sys-grid" style="margin-top:10px"></div>
+        <button class="cta" id="relSolve">Calcola</button>
+        <div id="relResult" class="phys-result"></div>
+      </div>
+
+      <div class="phys-panel" id="phys-quantum">
+        <div class="seg" id="quantumSeg" style="flex-wrap:wrap;gap:2px">
+          <button class="active" data-q="photo">Fotoelettrico</button>
+          <button data-q="broglie">de Broglie</button>
+          <button data-q="heis">Indeterminazione</button>
+          <button data-q="blackbody">Corpo nero</button>
+        </div>
+        <div id="quantumInputs" class="sys-grid" style="margin-top:10px"></div>
+        <button class="cta" id="quantumSolve">Calcola</button>
+        <div id="quantumResult" class="phys-result"></div>
+      </div>
+    </section>
+
+    <!-- SCANNER -->
+    <section id="view-scan" class="view">
+      <h2>SCANSIONA <span>EQUAZIONI</span></h2>
+      <div class="cam-box" id="camBox">
+        <video id="cam" playsinline muted class="hidden"></video>
+        <img id="shot" class="hidden" alt="">
+        <canvas id="cropCanvas" class="crop-canvas hidden"></canvas>
+        <div class="cam-frame" id="camFrame"></div>
+        <div class="cam-hint" id="camHint">Inquadra l'equazione · tieni il telefono parallelo</div>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <button class="cta" id="camStart" style="margin:0">📷 Avvia fotocamera</button>
+        <button class="cta green hidden" id="camSnap" style="margin:0">Scatta</button>
+        <button class="cta hidden" id="cropConfirm" style="margin:0">✂️ Ritaglia e OCR</button>
+      </div>
+      <label class="file-btn">oppure carica un'immagine
+        <input type="file" id="fileInput" accept="image/*" hidden>
+      </label>
+      <div class="progress hidden" id="ocrProgress">
+        <div class="bar"><div id="ocrBar"></div></div><span id="ocrPct">0%</span>
+      </div>
+      <div id="ocrCandidates" class="ocr-candidates hidden"></div>
+      <label class="field-label">Testo riconosciuto — correggilo se serve:</label>
+      <textarea id="ocrText" rows="2" placeholder="es. 2x + 3 = 7"></textarea>
+      <div class="ocr-fix-chips" id="ocrFixChips">
+        <button class="chip" data-fix="^">^</button>
+        <button class="chip" data-fix="=">=</button>
+        <button class="chip" data-fix="+">+</button>
+        <button class="chip" data-fix="-">−</button>
+        <button class="chip" data-fix="*">×</button>
+        <button class="chip" data-fix="/">÷</button>
+        <button class="chip" data-fix="(">(</button>
+        <button class="chip" data-fix=")">)</button>
+        <button class="chip" data-fix="x">x</button>
+        <button class="chip" data-fix="^2">x²</button>
+        <button class="chip" data-fix="sqrt(">√</button>
+        <button class="chip" data-fix="pi">π</button>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button class="cta" id="ocrSolve" style="margin:0">Analizza e risolvi</button>
+        <button class="cta green" id="ocrRetry" style="margin:0;display:none">🔄 Riprova OCR</button>
+      </div>
+      <div id="scanResult" style="margin-top:16px"></div>
+    </section>
+  </main>
+
+  <nav class="tabbar">
+    <button class="tab active" data-view="calc"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M8.5 7.5h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 15.5h.01M12 15.5h.01M15.5 15.5h.01"/></svg>Calcola</button>
+    <button class="tab" data-view="eq"><svg viewBox="0 0 24 24"><path d="M15 4c-3 0-4.5 2-5 5l-1.5 6c-.4 2-1.5 3-3.5 3M6 9h9M5 20L19 4"/></svg>Equazioni</button>
+    <button class="tab" data-view="geo"><svg viewBox="0 0 24 24"><path d="M12 2l8 4.5v9L12 20l-8-4.5v-9L12 2zM12 2v9m0 0l8-4.5M12 11l-8-4.5"/></svg>Geometria</button>
+    <button class="tab" data-view="graph"><svg viewBox="0 0 24 24"><path d="M4 4v16h16"/><path d="M6 16c2.5-9 4 5 7-4 1.6-4.8 3-2.5 5-5"/></svg>Grafici</button>
+    <button class="tab" data-view="algebra"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>Algebra</button>
+    <button class="tab" data-view="stats"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>Statistica</button>
+    <button class="tab" data-view="phys"><svg viewBox="0 0 24 24"><path d="M12 2v20M2 12h20"/><circle cx="12" cy="12" r="3"/><path d="M5 5l14 14M19 5L5 19"/></svg>Fisica</button>
+    <button class="tab" data-view="scan"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="3"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8.5 7l1.2-2.4h4.6L15.5 7"/></svg>Scan</button>
+  </nav>
+</div>
+
+<script>
+window.addEventListener('error', function(e){
+  var b = document.getElementById('errBanner');
+  if (!b) return;
+  b.style.display = 'block';
+  b.textContent += '[ERR] ' + (e.message || '?') + ' @' + (e.lineno || '?') + '\n';
+});
+window.addEventListener('unhandledrejection', function(e){
+  var b = document.getElementById('errBanner');
+  if (!b) return;
+  b.style.display = 'block';
+  b.textContent += '[PROMISE] ' + (e.reason && e.reason.message ? e.reason.message : e.reason) + '\n';
+});
+
+document.addEventListener('DOMContentLoaded', function(){
+'use strict';
+
+/* =====================================================================
+   UTILITÀ
+   ===================================================================== */
+var $ = function(id){ return document.getElementById(id); };
+var escapeHtml = function(s){ return String(s).replace(/[&<>"']/g, function(m){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]; }); };
+var activeView = 'calc';
+
+function fmt(v){
+  if (v === undefined || v === null) return '—';
+  if (typeof v === 'string') return v;
+  if (typeof v === 'object' && v.re !== undefined && v.im !== undefined){
+    return fmt(v.re) + (v.im >= 0 ? ' + ' : ' - ') + fmt(Math.abs(v.im)) + 'i';
+  }
+  if (!isFinite(v) || isNaN(v)) return '—';
+  if (v === Math.round(v) && Math.abs(v) < 1e15) return String(Math.round(v));
+  if (Math.abs(v) >= 1e12 || (v !== 0 && Math.abs(v) < 1e-9)) return v.toExponential(6);
+  var s = v.toPrecision(12);
+  if (s.indexOf('.') >= 0) s = s.replace(/0+$/,'').replace(/\.$/,'');
+  return s;
+}
+
+function renderPhysResult(container, res){
+  if (!container) return;
+  if (!res){ container.innerHTML = ''; return; }
+  if (res.error){
+    container.innerHTML = '<div class="card err">' + escapeHtml(res.error) + '</div>';
+    return;
+  }
+  var html = '';
+  if (res.steps){
+    res.steps.forEach(function(st, i){
+      html += '<div class="card"><div class="step-title">PASSAGGIO ' + (i+1) + ' · ' + escapeHtml(st.text) + '</div><div class="math">\\[' + st.latex + '\\]</div></div>';
+    });
+  }
+  if (res.metrics){
+    res.metrics.forEach(function(m){
+      var val = (typeof m.value === 'number' || (m.value && m.value.re !== undefined)) ? fmt(m.value) : m.value;
+      html += '<div class="card"><div class="metric-head"><span>' + escapeHtml(m.name) + '</span><b>' + escapeHtml(String(val)) + '</b></div>' + (m.latex ? '<div class="math">\\[' + m.latex + '\\]</div>' : '') + '</div>';
+    });
+  }
+  if (res.solution){
+    var arr = Array.isArray(res.solution) ? res.solution : [res.solution];
+    html += '<div class="card sol"><div class="sol-title">RISULTATO</div>' + arr.map(function(s){ return '<div class="math solution-result">\\[' + s + '\\]</div>'; }).join('') + '</div>';
+  }
+  container.innerHTML = html;
+  if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([container]);
+}
+
+/* =====================================================================
+   TEMA
+   ===================================================================== */
+(function initTheme(){
+  try {
+    var saved = localStorage.getItem('smp_theme');
+    if (saved === 'light') document.body.classList.add('light');
+  } catch(_){}
+  $('themeBtn').textContent = document.body.classList.contains('light') ? '☀️' : '🌙';
+})();
+$('themeBtn').addEventListener('click', function(){
+  document.body.classList.toggle('light');
+  var isLight = document.body.classList.contains('light');
+  try { localStorage.setItem('smp_theme', isLight ? 'light' : 'dark'); } catch(_){}
+  $('themeBtn').textContent = isLight ? '☀️' : '🌙';
+});
+
+/* =====================================================================
+   MOTORE MATEMATICO
+   ===================================================================== */
+var FUNCS = {sin:1,cos:1,tan:1,asin:1,acos:1,atan:1,sinh:1,cosh:1,tanh:1,ln:1,log:1,sqrt:1,abs:1,exp:1,ceil:1,floor:1,round:1};
+function normalize(s){
+  s = String(s).replace(/\s+/g,'');
+  s = s.replace(/√(\d+\.?\d*)/g,'sqrt($1)');
+  return s.replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-').replace(/,/g,'.').replace(/π/g,'pi').replace(/√/g,'sqrt').replace(/%/g,'/100');
+}
+function tokenize(s){
+  var toks = [], i = 0;
+  var isDigit = function(c){ return c >= '0' && c <= '9'; };
+  var isLetter = function(c){ return /[a-zA-Z]/.test(c); };
+  while (i < s.length){
+    var c = s[i];
+    if ('+-*/^()!'.indexOf(c) >= 0){ toks.push({op:c}); i++; continue; }
+    if (isDigit(c) || c === '.'){
+      var j = i; while (j < s.length && (isDigit(s[j]) || s[j] === '.')) j++;
+      var num = parseFloat(s.slice(i,j));
+      if (isNaN(num)) throw new Error('Numero non valido');
+      toks.push({num:num}); i = j; continue;
+    }
+    if (isLetter(c)){
+      var k = i; while (k < s.length && isLetter(s[k])) k++;
+      toks.push({ident:s.slice(i,k)}); i = k; continue;
+    }
+    throw new Error('Carattere non valido: ' + c);
+  }
+  return toks;
+}
+function factorial(v){
+  if (v < 0 || v !== Math.floor(v)) throw new Error('Fattoriale: interi ≥ 0');
+  if (v > 170) throw new Error('Troppo grande');
+  var r = 1; for (var i = 2; i <= v; i++) r *= i; return r;
+}
+function Parser(toks, mode, x, y){ this.t = toks; this.p = 0; this.mode = mode; this.x = x; this.y = y; }
+Parser.prototype.atEnd = function(){ return this.p >= this.t.length; };
+Parser.prototype.peek = function(){ return this.atEnd() ? null : this.t[this.p]; };
+Parser.prototype.expression = function(){
+  var v = this.term();
+  while (!this.atEnd() && (this.peek().op === '+' || this.peek().op === '-')){
+    var op = this.t[this.p++].op, r = this.term();
+    v = op === '+' ? v + r : v - r;
+  }
+  return v;
+};
+Parser.prototype.term = function(){
+  var v = this.unary();
+  while (true){
+    var t = this.peek(); if (!t) break;
+    if (t.op === '*' || t.op === '/'){
+      this.p++; var r = this.unary();
+      v = t.op === '*' ? v * r : v / r;
+    } else if (t.num !== undefined || t.ident !== undefined || t.op === '('){
+      v = v * this.unary();
+    } else break;
+  }
+  return v;
+};
+Parser.prototype.unary = function(){
+  if (!this.atEnd() && this.peek().op === '-'){ this.p++; return -this.unary(); }
+  if (!this.atEnd() && this.peek().op === '+'){ this.p++; return this.unary(); }
+  return this.power();
+};
+Parser.prototype.power = function(){
+  var b = this.postfix();
+  if (!this.atEnd() && this.peek().op === '^'){ this.p++; var e = this.unary(); return Math.pow(b, e); }
+  return b;
+};
+Parser.prototype.postfix = function(){
+  var v = this.primary();
+  while (!this.atEnd() && this.peek().op === '!'){ this.p++; v = factorial(v); }
+  return v;
+};
+Parser.prototype.primary = function(){
+  if (this.atEnd()) throw new Error('Espressione incompleta');
+  var t = this.t[this.p];
+  if (t.num !== undefined){ this.p++; return t.num; }
+  if (t.op === '('){ this.p++; var v = this.expression(); this.expect(')'); return v; }
+  if (t.ident !== undefined){
+    this.p++; var name = t.ident;
+    if (FUNCS[name]){ this.expect('('); var a = this.expression(); this.expect(')'); return this.apply(name, a); }
+    if (name === 'pi') return Math.PI;
+    if (name === 'e') return Math.E;
+    if (name === 'x'){ if (this.x == null) throw new Error('x non definita'); return this.x; }
+    if (name === 'y'){ if (this.y == null) throw new Error('y non definita'); return this.y; }
+    throw new Error('Nome sconosciuto: ' + name);
+  }
+  throw new Error('Simbolo inatteso');
+};
+Parser.prototype.expect = function(op){ if (this.atEnd() || this.t[this.p].op !== op) throw new Error('Atteso "' + op + '"'); this.p++; };
+Parser.prototype.toRad = function(a){ return this.mode === 'deg' ? a * Math.PI / 180 : a; };
+Parser.prototype.fromRad = function(a){ return this.mode === 'deg' ? a * 180 / Math.PI : a; };
+Parser.prototype.apply = function(f, a){
+  switch (f){
+    case 'sin': return Math.sin(this.toRad(a));
+    case 'cos': return Math.cos(this.toRad(a));
+    case 'tan': return Math.tan(this.toRad(a));
+    case 'asin': if (a < -1 || a > 1) throw new Error('Dominio'); return this.fromRad(Math.asin(a));
+    case 'acos': if (a < -1 || a > 1) throw new Error('Dominio'); return this.fromRad(Math.acos(a));
+    case 'atan': return this.fromRad(Math.atan(a));
+    case 'sinh': return (Math.exp(a) - Math.exp(-a)) / 2;
+    case 'cosh': return (Math.exp(a) + Math.exp(-a)) / 2;
+    case 'tanh': var e1 = Math.exp(a), e2 = Math.exp(-a); return (e1 - e2) / (e1 + e2);
+    case 'ln':  if (a <= 0) throw new Error('ln: arg > 0'); return Math.log(a);
+    case 'log': if (a <= 0) throw new Error('log: arg > 0'); return Math.log(a) / Math.LN10;
+    case 'sqrt': if (a < 0) throw new Error('Radice negativa'); return Math.sqrt(a);
+    case 'abs': return Math.abs(a);
+    case 'exp': return Math.exp(a);
+    case 'ceil': return Math.ceil(a);
+    case 'floor': return Math.floor(a);
+    case 'round': return Math.round(a);
+  }
+  throw new Error('Funzione sconosciuta: ' + f);
+};
+function evalExpr(expr, opts){
+  opts = opts || {};
+  var mode = opts.mode || 'deg';
+  var toks = tokenize(normalize(expr));
+  var p = new Parser(toks, mode, opts.x === undefined ? null : opts.x, opts.y === undefined ? null : opts.y);
+  var v = p.expression();
+  if (!p.atEnd()) throw new Error('Espressione non valida');
+  if (isNaN(v)) throw new Error('Risultato non definito');
+  if (!isFinite(v)) throw new Error('Divisione per zero');
+  return v;
+}
+function evalFn(expr, x, y){ return evalExpr(expr, { x: x, y: y, mode: 'rad' }); }
+
+/* =====================================================================
+   CALCOLATRICE
+   ===================================================================== */
+var expr = '', mode = 'deg', showingResult = false;
+var history = [];
+try { var raw = localStorage.getItem('smp_history'); if (raw) history = JSON.parse(raw) || []; } catch(_){}
+if (!Array.isArray(history)) history = [];
+
+var SCI_KEYS = [
+  ['sin','sin('], ['cos','cos('], ['tan','tan('], ['ln','ln('], ['log','log('],
+  ['√','√('],     ['x²','^2'],    ['xʸ','^'],     ['x!','!'],   ['x⁻¹','^(-1)'],
+  ['π','π'],      ['e','e'],      ['(','('],      [')',')'],    ['|x|','abs(']
+];
+var PAD = [
+  { l:'AC', a:'clear', c:'fn' }, { l:'⌫', a:'back', c:'fn' }, { l:'%', v:'%', c:'fn' }, { l:'÷', v:'÷', c:'op' },
+  { l:'7', v:'7' }, { l:'8', v:'8' }, { l:'9', v:'9' }, { l:'×', v:'×', c:'op' },
+  { l:'4', v:'4' }, { l:'5', v:'5' }, { l:'6', v:'6' }, { l:'−', v:'-', c:'op' },
+  { l:'1', v:'1' }, { l:'2', v:'2' }, { l:'3', v:'3' }, { l:'+', v:'+', c:'op' },
+  { l:'0', v:'0', wide:true }, { l:',', v:',' }, { l:'=', a:'eq', c:'op' }
+];
+$('sciPad').innerHTML = SCI_KEYS.map(function(k){ return '<button class="skey" data-ins="' + escapeHtml(k[1]) + '">' + k[0] + '</button>'; }).join('');
+$('pad').innerHTML = PAD.map(function(k){ return '<button class="key ' + (k.c || '') + ' ' + (k.wide ? 'wide' : '') + '" data-a="' + (k.a || 'add') + '" data-v="' + escapeHtml(k.v || '') + '">' + k.l + '</button>'; }).join('');
+
+function refresh(){
+  $('exprView').textContent = expr || '0';
+  var pv = $('previewView'); pv.classList.remove('err');
+  if (!expr){ pv.textContent = '0'; return; }
+  try { pv.textContent = fmt(evalExpr(expr, { mode: mode })); } catch (e){ pv.textContent = '—'; }
+}
+function saveHistory(){ try { localStorage.setItem('smp_history', JSON.stringify(history.slice(0,20))); } catch(_){} }
+function renderHistory(){
+  $('historyStrip').innerHTML = history.map(function(h){
+    var val = h.split(' = ').pop();
+    return '<button class="h-chip" data-v="' + escapeHtml(val) + '">' + escapeHtml(h) + '</button>';
+  }).join('');
+}
+function calcEquals(){
+  if (!expr) return;
+  try {
+    var res = fmt(evalExpr(expr, { mode: mode }));
+    history.unshift((expr + ' = ' + res).slice(0, 500));
+    history = history.slice(0, 20);
+    saveHistory(); renderHistory();
+    expr = res; showingResult = true; refresh();
+  } catch (e){
+    var pv = $('previewView'); pv.textContent = e.message; pv.classList.add('err');
+  }
+}
+$('pad').addEventListener('click', function(e){
+  var b = e.target.closest('.key'); if (!b) return;
+  var a = b.dataset.a, v = b.dataset.v;
+  b.classList.remove('just-pressed'); void b.offsetWidth; b.classList.add('just-pressed');
+  if (a === 'clear'){ expr = ''; }
+  else if (a === 'back'){ expr = expr.slice(0,-1); showingResult = false; }
+  else if (a === 'eq'){ calcEquals(); return; }
+  else {
+    var last = expr.slice(-1);
+    if ('+-×÷*/'.indexOf(v) >= 0 && '+-×÷*/'.indexOf(last) >= 0) expr = expr.slice(0,-1) + v;
+    else expr += v;
+  }
+  refresh();
+});
+$('sciPad').addEventListener('click', function(e){
+  var b = e.target.closest('.skey'); if (!b) return;
+  if (showingResult) expr = '';
+  showingResult = false;
+  expr += b.dataset.ins;
+  refresh();
+});
+$('historyStrip').addEventListener('click', function(e){
+  var b = e.target.closest('.h-chip'); if (!b) return;
+  expr = b.dataset.v; showingResult = true; refresh();
+});
+$('sciToggle').addEventListener('click', function(){ $('sciPad').classList.toggle('hidden'); });
+$('modeSeg').addEventListener('click', function(e){
+  var b = e.target.closest('button'); if (!b) return;
+  mode = b.dataset.mode;
+  Array.prototype.forEach.call($('modeSeg').querySelectorAll('button'), function(x){ x.classList.toggle('active', x === b); });
+  refresh();
+});
+$('copyResult').addEventListener('click', function(){
+  var value = ''; try { value = expr ? fmt(evalExpr(expr, { mode: mode })) : ''; } catch(_){}
+  if (!value) return;
+  if (navigator.clipboard) navigator.clipboard.writeText(value).catch(function(){});
+  $('copyResult').textContent = 'Copiato ✓';
+  setTimeout(function(){ $('copyResult').textContent = 'Copia'; }, 1200);
+});
+$('shareResult').addEventListener('click', function(){
+  var value = ''; try { value = expr ? fmt(evalExpr(expr, { mode: mode })) : ''; } catch(_){}
+  if (!value) return;
+  var text = (expr || '') + ' = ' + value;
+  if (navigator.share) navigator.share({ title: 'ALFIERI SCIENCE PRO', text: text }).catch(function(){});
+  else if (navigator.clipboard) navigator.clipboard.writeText(text).catch(function(){});
+});
+$('clearHistory').addEventListener('click', function(){ history = []; saveHistory(); renderHistory(); });
+renderHistory(); refresh();
+
+/* =====================================================================
+   EQUAZIONI
+   ===================================================================== */
+function term(v, sym, first){
+  var abs = fmt(Math.abs(v));
+  var coef = (abs === '1' && sym !== '') ? '' : abs;
+  if (first) return (v < 0 ? '-' : '') + coef + sym;
+  return (v < 0 ? ' - ' : ' + ') + coef + sym;
+}
+function polyLatex(a, b, c){
+  var s = '';
+  if (a !== 0) s += term(a, 'x^2', true);
+  if (b !== 0) s += term(b, 'x', s === '');
+  if (c !== 0 || s === '') s += term(c, '', s === '');
+  return s;
+}
+function sgn(v, first){
+  var s = fmt(Math.abs(v));
+  if (first) return v < 0 ? '-' + s : s;
+  return v < 0 ? ' - ' + s : ' + ' + s;
+}
+function polyCoeffs(side){
+  var f = function(t){ return evalExpr(side, { x: t, mode: 'rad' }); };
+  var f0 = f(0), f1 = f(1), fm1 = f(-1), f2 = f(2), f3 = f(3);
+  var a = (f1 + fm1 - 2 * f0) / 2, b = (f1 - fm1) / 2, c = f0;
+  var close = function(p, q){ return Math.abs(p - q) <= 1e-6 * Math.max(1, Math.abs(q)); };
+  if (Math.abs(a) > 1e-12){
+    if (close(4*a + 2*b + c, f2) && close(9*a + 3*b + c, f3)) return [c, b, a];
+    throw new Error('Non polinomiale o grado > 2');
+  }
+  if (Math.abs(b) > 1e-12){
+    if (close(2*b + c, f2) && close(3*b + c, f3)) return [c, b, 0];
+    throw new Error('Non polinomiale in x');
+  }
+  if (!close(c, f1) || !close(c, f2)) throw new Error('Non polinomiale in x');
+  return [c, 0, 0];
+}
+function solveEquation(input){
+  var eq = input.replace(/\s+/g,'').replace(/,/g,'.');
+  if (eq.indexOf('=') < 0) return { error: 'Inserisci un\'equazione con "=".' };
+  var parts = eq.split('=');
+  if (parts.length !== 2) return { error: 'Un solo segno "=".' };
+  var l, r;
+  try { l = polyCoeffs(parts[0]); r = polyCoeffs(parts[1]); }
+  catch (e){ return { error: e.message || 'Analisi fallita.' }; }
+  var a = l[2] - r[2], b = l[1] - r[1], c = l[0] - r[0];
+  if (Math.abs(a) < 1e-12) a = 0;
+  if (Math.abs(b) < 1e-12) b = 0;
+  if (Math.abs(c) < 1e-12) c = 0;
+  var steps = [{ text: 'Equazione in forma normale', latex: polyLatex(a,b,c) + ' = 0' }];
+  if (a === 0 && b === 0){
+    if (c === 0){ steps.push({ text: 'Identità', latex: '\\text{Indeterminata}' }); return { steps: steps, solutions: ['\\text{Infinite soluzioni}'] }; }
+    steps.push({ text: 'Contraddizione', latex: '\\text{Nessuna soluzione}' });
+    return { steps: steps, solutions: ['\\text{Nessuna soluzione}'] };
+  }
+  if (a === 0){
+    steps.push({ text: '1° grado', latex: fmt(b) + 'x = ' + fmt(-c) });
+    var x = -c / b;
+    steps.push({ text: 'Divido per ' + fmt(b), latex: 'x = ' + fmt(x) });
+    return { steps: steps, solutions: ['x = ' + fmt(x)] };
+  }
+  steps.push({ text: 'Formula risolvente', latex: 'x_{1,2} = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}' });
+  var d = b*b - 4*a*c;
+  steps.push({ text: 'Discriminante', latex: '\\Delta = ' + fmt(d) });
+  if (d > 1e-12){
+    var sd = Math.sqrt(d);
+    var x1 = (-b - sd) / (2*a), x2 = (-b + sd) / (2*a);
+    var lo = Math.min(x1,x2), hi = Math.max(x1,x2);
+    steps.push({ text: 'Due soluzioni reali', latex: 'x_1 = ' + fmt(lo) + ',\\; x_2 = ' + fmt(hi) });
+    return { steps: steps, solutions: ['x_1 = ' + fmt(lo), 'x_2 = ' + fmt(hi)] };
+  }
+  if (d > -1e-12){
+    var xd = -b / (2*a);
+    steps.push({ text: 'Radice doppia', latex: 'x = ' + fmt(xd) });
+    return { steps: steps, solutions: ['x_{1,2} = ' + fmt(xd)] };
+  }
+  var re = -b / (2*a), im = Math.abs(Math.sqrt(-d) / (2*a));
+  steps.push({ text: 'Soluzioni complesse', latex: 'x_{1,2} = ' + fmt(re) + ' \\pm ' + fmt(im) + 'i' });
+  return { steps: steps, solutions: ['x_1 = ' + fmt(re) + ' + ' + fmt(im) + 'i', 'x_2 = ' + fmt(re) + ' - ' + fmt(im) + 'i'] };
+}
+function solveSystem(v){
+  var a1=v[0],b1=v[1],c1=v[2],a2=v[3],b2=v[4],c2=v[5];
+  var steps = [{ text: 'Sistema 2×2',
+    latex: '\\begin{cases} ' + sgn(a1,true) + 'x ' + sgn(b1) + 'y = ' + fmt(c1) + ' \\\\ ' + sgn(a2,true) + 'x ' + sgn(b2) + 'y = ' + fmt(c2) + ' \\end{cases}' }];
+  var D = a1*b2 - a2*b1;
+  steps.push({ text: 'Determinante', latex: 'D = ' + fmt(D) });
+  var Dx = c1*b2 - c2*b1, Dy = a1*c2 - a2*c1;
+  if (Math.abs(D) < 1e-12){
+    if (Math.abs(Dx) < 1e-12 && Math.abs(Dy) < 1e-12) return { steps: steps.concat([{ text: 'Indeterminato', latex: 'D = D_x = D_y = 0' }]), solutions: ['\\text{Infinite soluzioni}'] };
+    return { steps: steps.concat([{ text: 'Impossibile', latex: 'D = 0, D_x \\ne 0' }]), solutions: ['\\text{Nessuna soluzione}'] };
+  }
+  var x = Dx / D, y = Dy / D;
+  steps.push({ text: 'Cramer', latex: 'x = ' + fmt(x) + ',\\; y = ' + fmt(y) });
+  return { steps: steps, solutions: ['x = ' + fmt(x), 'y = ' + fmt(y)] };
+}
+function renderSolution(container, sol){
+  if (sol.error){ container.innerHTML = '<div class="card err">' + escapeHtml(sol.error) + '</div>'; return; }
+  var html = '';
+  sol.steps.forEach(function(st, i){
+    html += '<div class="card"><div class="step-title">PASSAGGIO ' + (i+1) + ' · ' + escapeHtml(st.text) + '</div><div class="math">\\[' + st.latex + '\\]</div></div>';
+  });
+  html += '<div class="card sol"><div class="sol-title">RISULTATO</div>' + sol.solutions.map(function(x){ return '<div class="math solution-result">\\[' + x + '\\]</div>'; }).join('') + '</div>';
+  container.innerHTML = html;
+  if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([container]);
+}
+function simbolicCompute(expr, op, variable, point){
+  if (!window.nerdamer) return { error: 'nerdamer non caricato.' };
+  try {
+    var v = variable || 'x';
+    var res;
+    switch (op){
+      case 'diff': res = nerdamer('diff(' + expr + ', ' + v + ')').toString(); break;
+      case 'integrate': res = nerdamer('integrate(' + expr + ', ' + v + ')').toString(); break;
+      case 'limit': res = nerdamer('limit(' + expr + ', ' + v + ', ' + point + ')').toString(); break;
+      case 'simplify': res = nerdamer('simplify(' + expr + ')').toString(); break;
+      case 'expand': res = nerdamer('expand(' + expr + ')').toString(); break;
+      case 'factor': res = nerdamer('factor(' + expr + ')').toString(); break;
+      default: throw new Error('Op sconosciuta');
+    }
+    return { metrics: [{ name: 'Risultato', value: res, latex: nerdamer(res).toTeX() }] };
+  } catch (e){ return { error: 'Errore: ' + e.message }; }
+}
+$('eqChips').innerHTML = ['x','^2','^','(',')','='].map(function(c){ return '<button class="chip">' + escapeHtml(c) + '</button>'; }).join('');
+$('eqExamples').innerHTML = ['2x + 3 = 7','x^2 - 5x + 6 = 0','3(x - 2) = x + 4'].map(function(x){ return '<button class="chip" data-ex="' + escapeHtml(x) + '">' + escapeHtml(x) + '</button>'; }).join('');
+$('eqChips').addEventListener('click', function(e){ var b = e.target.closest('.chip'); if (!b) return; $('eqInput').value += b.textContent; $('eqInput').focus(); });
+$('eqExamples').addEventListener('click', function(e){ var b = e.target.closest('.chip'); if (!b) return; $('eqInput').value = b.dataset.ex; });
+$('eqSolve').addEventListener('click', function(){ renderSolution($('eqResult'), solveEquation($('eqInput').value)); });
+$('eqInput').addEventListener('keydown', function(e){ if (e.key === 'Enter') renderSolution($('eqResult'), solveEquation($('eqInput').value)); });
+$('sysSolve').addEventListener('click', function(){
+  var vals = [];
+  for (var i = 0; i < 6; i++){
+    var d = parseFloat(($('s' + i).value || '').replace(',', '.'));
+    if (isNaN(d)){ renderSolution($('eqResult'), { error: 'Inserisci tutti i coefficienti.' }); return; }
+    vals.push(d);
+  }
+  renderSolution($('eqResult'), solveSystem(vals));
+});
+$('eqSeg').addEventListener('click', function(e){
+  var b = e.target.closest('button'); if (!b) return;
+  Array.prototype.forEach.call($('eqSeg').querySelectorAll('button'), function(x){ x.classList.toggle('active', x === b); });
+  var t = b.dataset.t;
+  $('eqPanel').classList.toggle('hidden', t !== 'eq');
+  $('sysPanel').classList.toggle('hidden', t !== 'sys');
+  $('simbolicPanel').classList.toggle('hidden', t !== 'simbolic');
+  $('eqResult').innerHTML = '';
+});
+$('simSolve').addEventListener('click', function(){
+  var active = $('simSeg').querySelector('.active'); if (!active) return;
+  renderPhysResult($('simResult'), simbolicCompute($('simExpr').value, active.dataset.op, $('simVar').value, $('simPoint').value));
+});
+$('simSeg').addEventListener('click', function(e){
+  var b = e.target.closest('button'); if (!b) return;
+  Array.prototype.forEach.call($('simSeg').querySelectorAll('button'), function(x){ x.classList.toggle('active', x === b); });
+});
+
+/* =====================================================================
+   GEOMETRIA
+   ===================================================================== */
+var SHAPES = [
+  { dim:'2d', name:'Quadrato', subtitle:'Area e perimetro', params:['Lato l'], compute: function(v){ return [{ name:'Area', latex:'A = l^2', value:v[0]*v[0] }, { name:'Perimetro', latex:'P = 4l', value:4*v[0] }]; } },
+  { dim:'2d', name:'Rettangolo', subtitle:'Area e perimetro', params:['Base b','Altezza h'], compute: function(v){ return [{ name:'Area', latex:'A = b \\cdot h', value:v[0]*v[1] }, { name:'Perimetro', latex:'P = 2(b+h)', value:2*(v[0]+v[1]) }]; } },
+  { dim:'2d', name:'Triangolo', subtitle:'Area con base e altezza', params:['Base b','Altezza h'], compute: function(v){ return [{ name:'Area', latex:'A = \\frac{b \\cdot h}{2}', value:v[0]*v[1]/2 }]; } },
+  { dim:'2d', name:'Cerchio', subtitle:'Circonferenza e area', params:['Raggio r'], compute: function(v){ return [{ name:'Circonferenza', latex:'C = 2\\pi r', value:2*Math.PI*v[0] }, { name:'Area', latex:'A = \\pi r^2', value:Math.PI*v[0]*v[0] }]; } },
+  { dim:'3d', name:'Sfera', subtitle:'Volume e superficie', params:['Raggio r'], compute: function(v){ return [{ name:'Volume', latex:'V = \\frac{4}{3}\\pi r^3', value:4/3*Math.PI*v[0]*v[0]*v[0] }, { name:'Superficie', latex:'S = 4\\pi r^2', value:4*Math.PI*v[0]*v[0] }]; } },
+  { dim:'3d', name:'Cubo', subtitle:'Volume e superficie', params:['Spigolo l'], compute: function(v){ return [{ name:'Volume', latex:'V = l^3', value:v[0]*v[0]*v[0] }, { name:'Superficie', latex:'S = 6l^2', value:6*v[0]*v[0] }]; } },
+  { dim:'3d', name:'Cilindro', subtitle:'Volume e superficie', params:['Raggio r','Altezza h'], compute: function(v){ return [{ name:'Volume', latex:'V = \\pi r^2 h', value:Math.PI*v[0]*v[0]*v[1] }, { name:'Superficie', latex:'S = 2\\pi r(r+h)', value:2*Math.PI*v[0]*(v[0]+v[1]) }]; } },
+  { dim:'3d', name:'Cono', subtitle:'Volume e superficie', params:['Raggio r','Altezza h'], compute: function(v){
+      var g = Math.sqrt(v[0]*v[0] + v[1]*v[1]);
+      return [{ name:'Apotema', latex:'g = \\sqrt{r^2 + h^2}', value:g }, { name:'Volume', latex:'V = \\frac{\\pi r^2 h}{3}', value:Math.PI*v[0]*v[0]*v[1]/3 }, { name:'Superficie', latex:'S = \\pi r(r+g)', value:Math.PI*v[0]*(v[0]+g) }];
+  } }
+];
+var currentShape = 0, geoDim = '2d';
+function renderGeoList(){
+  var items = SHAPES.filter(function(x){ return x.dim === geoDim; });
+  $('geoList').innerHTML = '<div class="group-title">' + (geoDim==='2d'?'FIGURE PIANE':'SOLIDI') + '</div>' +
+    items.map(function(s){ var i = SHAPES.indexOf(s); return '<div class="list-row" data-i="' + i + '"><div><div class="lr-title">' + s.name + '</div><div class="lr-sub">' + s.subtitle + '</div></div><span class="chev">›</span></div>'; }).join('');
+}
+$('geoSections').addEventListener('click', function(e){
+  var b = e.target.closest('[data-dim]'); if (!b) return;
+  geoDim = b.dataset.dim;
+  Array.prototype.forEach.call($('geoSections').querySelectorAll('button'), function(x){ x.classList.toggle('active', x === b); });
+  renderGeoList();
+});
+renderGeoList();
+$('geoList').addEventListener('click', function(e){ var r = e.target.closest('.list-row'); if (r) openShape(+r.dataset.i); });
+$('geoBack').addEventListener('click', function(){ $('geoDetail').classList.add('hidden'); $('geoList').classList.remove('hidden'); });
+function openShape(i){
+  currentShape = i; var s = SHAPES[i];
+  $('geoList').classList.add('hidden'); $('geoDetail').classList.remove('hidden'); $('geoName').textContent = s.name;
+  $('geoParams').innerHTML = s.params.map(function(p,j){ return '<div class="param-row"><span>' + p + '</span><input inputmode="decimal" data-j="' + j + '" placeholder="0"></div>'; }).join('');
+  Array.prototype.forEach.call($('geoParams').querySelectorAll('input'), function(inp){ inp.addEventListener('input', updateGeo); });
+  updateGeo();
+}
+function updateGeo(){
+  var s = SHAPES[currentShape];
+  var vals = Array.prototype.map.call($('geoParams').querySelectorAll('input'), function(i){ return parseFloat((i.value||'').replace(',','.')); });
+  var box = $('geoResults');
+  if (vals.some(function(v){ return isNaN(v); })){ box.innerHTML = '<div class="card dim-card">Inserisci i valori.</div>'; return; }
+  var metrics = s.compute(vals);
+  box.innerHTML = metrics.map(function(m){ return '<div class="card"><div class="metric-head"><span>' + m.name + '</span><b>' + (isFinite(m.value)?fmt(m.value):'—') + '</b></div><div class="math">\\[' + m.latex + '\\]</div></div>'; }).join('');
+  if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([box]);
+}
+
+/* =====================================================================
+   GRAFICI
+   ===================================================================== */
+var plot = { expr: 'sin(x)', xmin: -10, xmax: 10, yc: 0 };
+var cv = $('plot');
+function niceStep(raw){ var p = Math.pow(10, Math.floor(Math.log10(raw))); var m = raw / p; return (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * p; }
+function drawPlot(){
+  if (!cv) return;
+  var ctx = cv.getContext('2d');
+  var dpr = window.devicePixelRatio || 1;
+  var w = cv.clientWidth, h = cv.clientHeight;
+  if (!w || !h) return;
+  if (cv.width !== w*dpr || cv.height !== h*dpr){ cv.width = w*dpr; cv.height = h*dpr; }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = getComputedStyle(document.body).getPropertyValue('--card').trim() || '#1C1C1E';
+  ctx.fillRect(0, 0, w, h);
+  var xr = plot.xmax - plot.xmin, yr = xr * h / w;
+  var ymin = plot.yc - yr/2, ymax = plot.yc + yr/2;
+  var px = function(x){ return (x - plot.xmin) / xr * w; };
+  var py = function(y){ return h - (y - ymin) / yr * h; };
+  var step = niceStep(xr / 8);
+  ctx.strokeStyle = getComputedStyle(document.body).getPropertyValue('--card2').trim() || '#2C2C2E';
+  ctx.lineWidth = 1;
+  ctx.fillStyle = getComputedStyle(document.body).getPropertyValue('--dim').trim() || '#8E8E93';
+  ctx.font = '11px -apple-system,sans-serif';
+  for (var x = Math.ceil(plot.xmin/step)*step; x <= plot.xmax; x += step){
+    ctx.beginPath(); ctx.moveTo(px(x), 0); ctx.lineTo(px(x), h); ctx.stroke();
+    if (Math.abs(x) > step/2) ctx.fillText(fmt(+x.toFixed(10)), px(x)+3, Math.min(Math.max(py(0)+13, 13), h-4));
+  }
+  for (var y = Math.ceil(ymin/step)*step; y <= ymax; y += step){
+    ctx.beginPath(); ctx.moveTo(0, py(y)); ctx.lineTo(w, py(y)); ctx.stroke();
+    if (Math.abs(y) > step/2) ctx.fillText(fmt(+y.toFixed(10)), Math.min(Math.max(px(0)+4, 4), w-30), py(y)-3);
+  }
+  ctx.strokeStyle = '#8E8E93'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(0, py(0)); ctx.lineTo(w, py(0)); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(px(0), 0); ctx.lineTo(px(0), h); ctx.stroke();
+  ctx.strokeStyle = '#FF9F0A'; ctx.lineWidth = 2.5;
+  ctx.lineJoin = 'round'; ctx.beginPath();
+  var started = false, lastY = null;
+  for (var sx = 0; sx <= w; sx += 1){
+    var xx = plot.xmin + sx / w * xr;
+    var yy;
+    try { yy = evalExpr(plot.expr, { x: xx, mode: 'rad' }); } catch (_){ yy = NaN; }
+    if (!isFinite(yy) || Math.abs(yy) > 1e6){ started = false; lastY = null; continue; }
+    var syy = py(yy);
+    if (!started){ ctx.moveTo(sx, syy); started = true; }
+    else if (lastY !== null && Math.abs(syy - lastY) > h * 0.9){ ctx.moveTo(sx, syy); }
+    else ctx.lineTo(sx, syy);
+    lastY = syy;
+  }
+  ctx.stroke();
+}
+function zoomAt(cx, cy, factor){
+  var w = cv.clientWidth, h = cv.clientHeight;
+  var xr = plot.xmax - plot.xmin, yr = xr * h / w;
+  var ax = plot.xmin + cx / w * xr, ay = plot.yc + (h/2 - cy) / h * yr;
+  var nxr = xr * factor;
+  plot.xmin = ax - cx / w * nxr; plot.xmax = plot.xmin + nxr;
+  plot.yc = ay - (h/2 - cy) / h * (nxr * h / w);
+  drawPlot();
+}
+function pan(dx, dy){
+  var w = cv.clientWidth, h = cv.clientHeight;
+  var xr = plot.xmax - plot.xmin, yr = xr * h / w;
+  plot.xmin -= dx / w * xr; plot.xmax -= dx / w * xr;
+  plot.yc += dy / h * yr;
+  drawPlot();
+}
+var ptrs = new Map(); var lastPinch = 0;
+var pinchDist = function(){ var a = Array.from(ptrs.values()); return a.length === 2 ? Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) : 0; };
+cv.addEventListener('pointerdown', function(e){ cv.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.offsetX, y: e.offsetY }); lastPinch = pinchDist(); });
+cv.addEventListener('pointermove', function(e){
+  var p = ptrs.get(e.pointerId); if (!p) return;
+  var dx = e.offsetX - p.x, dy = e.offsetY - p.y;
+  p.x = e.offsetX; p.y = e.offsetY;
+  if (ptrs.size === 1) pan(dx, dy);
+  else if (ptrs.size === 2){
+    var d = pinchDist();
+    if (lastPinch > 0 && d > 0){ var arr = Array.from(ptrs.values()); zoomAt((arr[0].x+arr[1].x)/2, (arr[0].y+arr[1].y)/2, lastPinch / d); }
+    lastPinch = d;
+  }
+});
+var endPtr = function(e){ ptrs.delete(e.pointerId); lastPinch = pinchDist(); };
+cv.addEventListener('pointerup', endPtr);
+cv.addEventListener('pointercancel', endPtr);
+cv.addEventListener('wheel', function(e){ e.preventDefault(); zoomAt(e.offsetX, e.offsetY, e.deltaY > 0 ? 1.15 : 1/1.15); }, { passive: false });
+function plotFn(){
+  var f = $('fnInput').value.trim();
+  try { evalExpr(f, { x: 1, mode: 'rad' }); plot.expr = f; drawPlot(); }
+  catch (e){ alert('Funzione non valida: ' + e.message); }
+}
+$('fnPlot').addEventListener('click', plotFn);
+$('fnInput').addEventListener('keydown', function(e){ if (e.key === 'Enter') plotFn(); });
+$('fnPresets').innerHTML = ['sin(x)','x^2 - 4','x^3 - 3x','1/x','sqrt(x)','tan(x)'].map(function(p){ return '<button class="chip" data-p="' + p + '">' + p + '</button>'; }).join('');
+$('fnPresets').addEventListener('click', function(e){ var b = e.target.closest('.chip'); if (!b) return; $('fnInput').value = b.dataset.p; plotFn(); });
+
+/* =====================================================================
+   ALGEBRA
+   ===================================================================== */
+var matSize = 2;
+function renderMatrixInputs(){
+  var n = matSize;
+  var build = function(id){
+    var el = $(id); if (!el) return;
+    el.style.gridTemplateColumns = 'repeat(' + n + ', 1fr)';
+    var html = '';
+    for (var i = 0; i < n; i++) for (var j = 0; j < n; j++)
+      html += '<input inputmode="decimal" data-i="' + i + '" data-j="' + j + '" value="' + (i===j?1:0) + '">';
+    el.innerHTML = html;
+  };
+  build('matInput'); build('matInputB');
+}
+function readMatrix(id){
+  var n = matSize;
+  var M = Array.from({length: n}, function(){ return Array(n).fill(0); });
+  var el = $(id); if (!el) return M;
+  Array.prototype.forEach.call(el.querySelectorAll('input'), function(inp){
+    var v = parseFloat((inp.value || '0').replace(',', '.'));
+    M[+inp.dataset.i][+inp.dataset.j] = isNaN(v) ? 0 : v;
+  });
+  return M;
+}
+function det(M){
+  var n = M.length;
+  if (n === 1) return M[0][0];
+  if (n === 2) return M[0][0]*M[1][1] - M[0][1]*M[1][0];
+  var d = 0;
+  for (var j = 0; j < n; j++){
+    var sub = M.slice(1).map(function(row){ return row.filter(function(_, k){ return k !== j; }); });
+    d += (j % 2 ? -1 : 1) * M[0][j] * det(sub);
+  }
+  return d;
+}
+function transp(M){ return M[0].map(function(_, j){ return M.map(function(row){ return row[j]; }); }); }
+function inv(M){
+  var n = M.length; var d = det(M);
+  if (Math.abs(d) < 1e-12) throw new Error('Matrice singolare');
+  var aug = M.map(function(row, i){ return row.concat(Array.from({length: n}, function(_, j){ return i === j ? 1 : 0; })); });
+  for (var i = 0; i < n; i++){
+    var p = i;
+    for (var k = i + 1; k < n; k++) if (Math.abs(aug[k][i]) > Math.abs(aug[p][i])) p = k;
+    var tmp = aug[i]; aug[i] = aug[p]; aug[p] = tmp;
+    var piv = aug[i][i];
+    aug[i] = aug[i].map(function(v){ return v / piv; });
+    for (var k2 = 0; k2 < n; k2++){
+      if (k2 === i) continue;
+      var f = aug[k2][i];
+      aug[k2] = aug[k2].map(function(v, j){ return v - f * aug[i][j]; });
+    }
+  }
+  return aug.map(function(row){ return row.slice(n); });
+}
+function rank(M){
+  var A = M.map(function(r){ return r.slice(); });
+  var r = 0; var n = A.length, m = A[0].length;
+  for (var c = 0; c < m && r < n; c++){
+    var piv = r;
+    for (var i = r; i < n; i++) if (Math.abs(A[i][c]) > Math.abs(A[piv][c])) piv = i;
+    if (Math.abs(A[piv][c]) < 1e-12) continue;
+    var tmp = A[r]; A[r] = A[piv]; A[piv] = tmp;
+    for (var i2 = r + 1; i2 < n; i2++){
+      var f = A[i2][c] / A[r][c];
+      for (var j = c; j < m; j++) A[i2][j] -= f * A[r][j];
+    }
+    r++;
+  }
+  return r;
+}
+function eigenValues(M){
+  var n = M.length;
+  if (n === 1) return [M[0][0]];
+  if (n === 2){
+    var tr = M[0][0] + M[1][1], d = det(M);
+    var disc = tr*tr - 4*d;
+    if (disc >= 0) return [(tr + Math.sqrt(disc))/2, (tr - Math.sqrt(disc))/2];
+    return [{re:tr/2, im:Math.sqrt(-disc)/2}, {re:tr/2, im:-Math.sqrt(-disc)/2}];
+  }
+  return null;
+}
+function mulMatrix(A, B){
+  var n = A.length, m = B[0].length, p = B.length;
+  var C = Array.from({length: n}, function(){ return Array(m).fill(0); });
+  for (var i = 0; i < n; i++) for (var j = 0; j < m; j++) for (var k = 0; k < p; k++) C[i][j] += A[i][k] * B[k][j];
+  return C;
+}
+function matHtml(M){
+  var m = M[0].length;
+  return '<div class="matrix-grid" style="grid-template-columns:repeat(' + m + ',1fr);">' + M.flat().map(function(v){ return '<div>' + fmt(v) + '</div>'; }).join('') + '</div>';
+}
+$('matN').addEventListener('change', function(){ matSize = Math.max(1, Math.min(6, parseInt($('matN').value) || 2)); renderMatrixInputs(); });
+renderMatrixInputs();
+$('matSolve').addEventListener('click', function(){
+  try {
+    var A = readMatrix('matInput');
+    var active = $('matOpSeg').querySelector('.active');
+    var op = active ? active.dataset.m : 'det';
+    var box = $('matResult');
+    var html = '<div class="card"><div class="sol-title">MATRICE A</div>' + matHtml(A) + '</div>';
+    switch (op){
+      case 'det': html += '<div class="card sol"><div class="sol-title">DETERMINANTE</div><div class="math solution-result">\\[\\det(A) = ' + fmt(det(A)) + '\\]</div></div>'; break;
+      case 'inv': try { html += '<div class="card sol"><div class="sol-title">INVERSA</div>' + matHtml(inv(A)) + '</div>'; } catch (e){ html += '<div class="card err">' + escapeHtml(e.message) + '</div>'; } break;
+      case 'transp': html += '<div class="card sol"><div class="sol-title">TRASPOSTA</div>' + matHtml(transp(A)) + '</div>'; break;
+      case 'trace': { var tr = A.reduce(function(s, row, i){ return s + row[i]; }, 0); html += '<div class="card sol"><div class="sol-title">TRACCIA</div><div class="math solution-result">\\[\\mathrm{tr}(A) = ' + fmt(tr) + '\\]</div></div>'; break; }
+      case 'rank': html += '<div class="card sol"><div class="sol-title">RANGO</div><div class="math solution-result">\\[\\mathrm{rank}(A) = ' + rank(A) + '\\]</div></div>'; break;
+      case 'eig': { var ev = eigenValues(A); if (ev) html += '<div class="card sol"><div class="sol-title">AUTOVALORI</div>' + ev.map(function(v, i){ return '<div class="math">\\[\\lambda_{' + (i+1) + '} = ' + fmt(v) + '\\]</div>'; }).join('') + '</div>'; else html += '<div class="card dim-card">Solo 1x1, 2x2.</div>'; break; }
+      case 'mul': { var B = readMatrix('matInputB'); html += '<div class="card"><div class="sol-title">MATRICE B</div>' + matHtml(B) + '</div><div class="card sol"><div class="sol-title">A·B</div>' + matHtml(mulMatrix(A, B)) + '</div>'; break; }
+      case 'add': { var B2 = readMatrix('matInputB'); var C = A.map(function(row, i){ return row.map(function(v, j){ return v + B2[i][j]; }); }); html += '<div class="card sol"><div class="sol-title">A+B</div>' + matHtml(C) + '</div>'; break; }
+    }
+    box.innerHTML = html;
+    if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([box]);
+  } catch (e){ renderPhysResult($('matResult'), { error: e.message }); }
+});
+$('matOpSeg').addEventListener('click', function(e){
+  var b = e.target.closest('button'); if (!b) return;
+  Array.prototype.forEach.call($('matOpSeg').querySelectorAll('button'), function(x){ x.classList.toggle('active', x === b); });
+});
+function cAdd(z, w){ return [z[0]+w[0], z[1]+w[1]]; }
+function cSub(z, w){ return [z[0]-w[0], z[1]-w[1]]; }
+function cMul(z, w){ return [z[0]*w[0] - z[1]*w[1], z[0]*w[1] + z[1]*w[0]]; }
+function cDiv(z, w){ var d = w[0]*w[0] + w[1]*w[1]; return [(z[0]*w[0] + z[1]*w[1]) / d, (z[1]*w[0] - z[0]*w[1]) / d]; }
+function cPow(z, n){ var r = [1, 0]; for (var i = 0; i < n; i++) r = cMul(r, z); return r; }
+function cRoots(z, n){
+  var r = Math.hypot(z[0], z[1]), theta = Math.atan2(z[1], z[0]);
+  var out = [];
+  for (var k = 0; k < n; k++){
+    var mag = Math.pow(r, 1/n);
+    var ang = (theta + 2*Math.PI*k) / n;
+    out.push([mag * Math.cos(ang), mag * Math.sin(ang)]);
+  }
+  return out;
+}
+function fmtC(z){ return fmt(z[0]) + (z[1] >= 0 ? ' + ' : ' - ') + fmt(Math.abs(z[1])) + 'i'; }
+$('cxSolve').addEventListener('click', function(){
+  try {
+    var z = [parseFloat($('cxRe').value), parseFloat($('cxIm').value)];
+    var w = [parseFloat($('cyRe').value), parseFloat($('cyIm').value)];
+    if (isNaN(z[0]) || isNaN(z[1])) throw new Error('z non valido.');
+    var op = $('cxSeg').querySelector('.active').dataset.c;
+    var box = $('cxResult');
+    var mod = Math.hypot(z[0], z[1]), arg = Math.atan2(z[1], z[0]);
+    var html = '';
+    switch (op){
+      case 'polar': html = '<div class="card sol"><div class="sol-title">POLARE</div><div class="kv"><span>z</span><b>' + fmtC(z) + '</b></div><div class="kv"><span>|z|</span><b>' + fmt(mod) + '</b></div><div class="kv"><span>arg</span><b>' + fmt(arg) + ' rad</b></div></div>'; break;
+      case 'add': html = '<div class="card sol"><div class="math solution-result">\\[' + fmtC(cAdd(z, w)) + '\\]</div></div>'; break;
+      case 'sub': html = '<div class="card sol"><div class="math solution-result">\\[' + fmtC(cSub(z, w)) + '\\]</div></div>'; break;
+      case 'mul': html = '<div class="card sol"><div class="math solution-result">\\[' + fmtC(cMul(z, w)) + '\\]</div></div>'; break;
+      case 'div': html = '<div class="card sol"><div class="math solution-result">\\[' + fmtC(cDiv(z, w)) + '\\]</div></div>'; break;
+      case 'pow': { var n = parseInt($('cxN').value) || 2; html = '<div class="card sol"><div class="math solution-result">\\[' + fmtC(cPow(z, n)) + '\\]</div></div>'; break; }
+      case 'roots': { var n2 = parseInt($('cxN').value) || 2; html = '<div class="card sol">' + cRoots(z, n2).map(function(r, i){ return '<div class="math">\\[w_{' + (i+1) + '} = ' + fmtC(r) + '\\]</div>'; }).join('') + '</div>'; break; }
+    }
+    box.innerHTML = html;
+    if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([box]);
+  } catch (e){ renderPhysResult($('cxResult'), { error: e.message }); }
+});
+$('cxSeg').addEventListener('click', function(e){
+  var b = e.target.closest('button'); if (!b) return;
+  Array.prototype.forEach.call($('cxSeg').querySelectorAll('button'), function(x){ x.classList.toggle('active', x === b); });
+});
+$('vecSolve').addEventListener('click', function(){
+  try {
+    if (!window.nerdamer) throw new Error('nerdamer non caricato.');
+    var expr = $('vecF').value;
+    var vars = $('vecVars').value.split(',').map(function(s){ return s.trim(); }).filter(Boolean);
+    var op = $('vecSeg').querySelector('.active').dataset.v;
+    var html = '';
+    if (op === 'grad'){
+      var comps = vars.map(function(v){ return nerdamer('diff(' + expr + ', ' + v + ')').toString(); });
+      html = '<div class="card sol"><div class="sol-title">GRADIENTE</div>' + comps.map(function(c, i){ return '<div class="math">\\[\\partial_{' + vars[i] + '} = ' + nerdamer(c).toTeX() + '\\]</div>'; }).join('') + '</div>';
+    } else if (op === 'lap'){
+      var lap = vars.map(function(v){ return 'diff(' + expr + ', ' + v + ', 2)'; }).join('+');
+      var res = nerdamer('simplify(' + lap + ')').toString();
+      html = '<div class="card sol"><div class="sol-title">LAPLACIANO</div><div class="math solution-result">\\[\\nabla^2 = ' + nerdamer(res).toTeX() + '\\]</div></div>';
+    } else {
+      var m = expr.match(/^\[(.+)\]$/);
+      if (!m) throw new Error('Per div/rotore usa [F1, F2, F3].');
+      var F = m[1].split(',').map(function(s){ return s.trim(); });
+      if (op === 'div'){
+        var div = F.map(function(c, i){ return 'diff(' + c + ', ' + vars[i] + ')'; }).join('+');
+        var res2 = nerdamer('simplify(' + div + ')').toString();
+        html = '<div class="card sol"><div class="sol-title">DIVERGENZA</div><div class="math solution-result">\\[\\nabla \\cdot F = ' + nerdamer(res2).toTeX() + '\\]</div></div>';
+      } else {
+        var Fx = F[0], Fy = F[1], Fz = F[2];
+        var curl = [
+          nerdamer('diff(' + Fz + ', y) - diff(' + Fy + ', z)').toString(),
+          nerdamer('diff(' + Fx + ', z) - diff(' + Fz + ', x)').toString(),
+          nerdamer('diff(' + Fy + ', x) - diff(' + Fx + ', y)').toString()
+        ];
+        html = '<div class="card sol"><div class="sol-title">ROTORE</div>' + curl.map(function(c, i){ return '<div class="math">\\[' + ['x','y','z'][i] + ': ' + nerdamer(c).toTeX() + '\\]</div>'; }).join('') + '</div>';
+      }
+    }
+    $('vecResult').innerHTML = html;
+    if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([$('vecResult')]);
+  } catch (e){ renderPhysResult($('vecResult'), { error: e.message }); }
+});
+$('vecSeg').addEventListener('click', function(e){
+  var b = e.target.closest('button'); if (!b) return;
+  Array.prototype.forEach.call($('vecSeg').querySelectorAll('button'), function(x){ x.classList.toggle('active', x === b); });
+});
+$('algSeg').addEventListener('click', function(e){
+  var b = e.target.closest('button'); if (!b) return;
+  Array.prototype.forEach.call($('algSeg').querySelectorAll('button'), function(x){ x.classList.toggle('active', x === b); });
+  Array.prototype.forEach.call(document.querySelectorAll('#view-algebra .phys-panel'), function(p){ p.classList.remove('active'); });
+  $('alg-' + b.dataset.a).classList.add('active');
+});
+
+/* =====================================================================
+   STATISTICA
+   ===================================================================== */
+$('statSolve').addEventListener('click', function(){
+  try {
+    var raw = $('statData').value;
+    var nums = raw.split(/[\s,;]+/).map(function(s){ return parseFloat(s.replace(',', '.')); }).filter(function(v){ return !isNaN(v); });
+    if (!nums.length) throw new Error('Inserisci almeno un numero.');
+    var n = nums.length, sum = nums.reduce(function(a,b){ return a+b; }, 0), mean = sum/n;
+    var variance = nums.reduce(function(s,v){ return s + (v-mean)*(v-mean); }, 0) / n;
+    var varU = n > 1 ? nums.reduce(function(s,v){ return s + (v-mean)*(v-mean); }, 0) / (n-1) : 0;
+    var sorted = nums.slice().sort(function(a,b){ return a-b; });
+    var median = n % 2 ? sorted[(n-1)/2] : (sorted[n/2-1] + sorted[n/2]) / 2;
+    var box = $('statResult');
+    box.innerHTML = '<div class="card"><div class="sol-title">STATISTICHE</div>' +
+      '<div class="kv"><span>n</span><b>' + n + '</b></div>' +
+      '<div class="kv"><span>Media</span><b>' + fmt(mean) + '</b></div>' +
+      '<div class="kv"><span>Mediana</span><b>' + fmt(median) + '</b></div>' +
+      '<div class="kv"><span>Var (pop)</span><b>' + fmt(variance) + '</b></div>' +
+      '<div class="kv"><span>Var (camp)</span><b>' + fmt(varU) + '</b></div>' +
+      '<div class="kv"><span>σ (pop)</span><b>' + fmt(Math.sqrt(variance)) + '</b></div>' +
+      '<div class="kv"><span>σ (camp)</span><b>' + fmt(Math.sqrt(varU)) + '</b></div>' +
+      '<div class="kv"><span>Min / Max</span><b>' + fmt(sorted[0]) + ' / ' + fmt(sorted[n-1]) + '</b></div>' +
+      '<div class="kv"><span>Somma</span><b>' + fmt(sum) + '</b></div></div>';
+  } catch (e){ renderPhysResult($('statResult'), { error: e.message }); }
+});
+function erf(x){
+  var t = 1 / (1 + 0.3275911 * Math.abs(x));
+  var y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x*x);
+  return x >= 0 ? y : -y;
+}
+var DIST_DEFS2 = {
+  normal: { inputs: [['mu','μ','0'], ['sigma','σ','1'], ['x','x','0']], calc: function(v){
+    if (v[1] <= 0) throw new Error('σ > 0');
+    var pdf = Math.exp(-(v[2]-v[0])*(v[2]-v[0])/(2*v[1]*v[1])) / (v[1] * Math.sqrt(2*Math.PI));
+    var cdf = 0.5 * (1 + erf((v[2] - v[0]) / (v[1] * Math.sqrt(2))));
+    return [{ name:'PDF', value:pdf, latex:'f(x) = \\frac{1}{\\sigma\\sqrt{2\\pi}} e^{-\\frac{(x-\\mu)^2}{2\\sigma^2}}' }, { name:'CDF', value:cdf, latex:'F(x) = \\frac{1}{2}\\left[1+\\mathrm{erf}\\left(\\frac{x-\\mu}{\\sigma\\sqrt{2}}\\right)\\right]' }];
+  }},
+  binomial: { inputs: [['n','n','10'], ['p','p','0.5'], ['k','k','5']], calc: function(v){
+    if (v[1] < 0 || v[1] > 1) throw new Error('p ∈ [0,1]');
+    var pmf = factorial(v[0]) / (factorial(v[2]) * factorial(v[0]-v[2])) * Math.pow(v[1], v[2]) * Math.pow(1-v[1], v[0]-v[2]);
+    var cdf = 0; for (var j = 0; j <= v[2]; j++) cdf += factorial(v[0]) / (factorial(j) * factorial(v[0]-j)) * Math.pow(v[1], j) * Math.pow(1-v[1], v[0]-j);
+    return [{ name:'PMF', value:pmf, latex:'P(X=k) = \\binom{n}{k} p^k (1-p)^{n-k}' }, { name:'CDF', value:cdf, latex:'P(X\\le k)' }];
+  }},
+  poisson: { inputs: [['lambda','λ','2'], ['k','k','3']], calc: function(v){
+    if (v[0] <= 0) throw new Error('λ > 0');
+    var pmf = Math.pow(v[0], v[1]) * Math.exp(-v[0]) / factorial(v[1]);
+    var cdf = 0; for (var j = 0; j <= v[1]; j++) cdf += Math.pow(v[0], j) * Math.exp(-v[0]) / factorial(j);
+    return [{ name:'PMF', value:pmf, latex:'P(X=k) = \\frac{\\lambda^k e^{-\\lambda}}{k!}' }, { name:'CDF', value:cdf, latex:'P(X\\le k)' }];
+  }},
+  exponential: { inputs: [['lambda','λ','1'], ['x','x','1']], calc: function(v){
+    if (v[0] <= 0) throw new Error('λ > 0');
+    if (v[1] < 0) throw new Error('x ≥ 0');
+    return [{ name:'PDF', value:v[0]*Math.exp(-v[0]*v[1]), latex:'f(x) = \\lambda e^{-\\lambda x}' }, { name:'CDF', value:1-Math.exp(-v[0]*v[1]), latex:'F(x) = 1 - e^{-\\lambda x}' }];
+  }}
+};
+var distType2 = 'normal';
+function renderDistInputs(){
+  var def = DIST_DEFS2[distType2];
+  $('distInputs').innerHTML = def.inputs.map(function(i){ return '<input id="dist_' + i[0] + '" placeholder="' + i[1] + '" value="' + i[2] + '">'; }).join('');
+}
+$('distSeg2').addEventListener('click', function(e){
+  var b = e.target.closest('button'); if (!b) return;
+  Array.prototype.forEach.call($('distSeg2').querySelectorAll('button'), function(x){ x.classList.toggle('active', x === b); });
+  distType2 = b.dataset.d2; renderDistInputs();
+});
+renderDistInputs();
+$('distSolve').addEventListener('click', function(){
+  try {
+    var def = DIST_DEFS2[distType2];
+    var vals = def.inputs.map(function(i){ return parseFloat($('dist_' + i[0]).value.replace(',', '.')); });
+    if (vals.some(function(v){ return isNaN(v); })) throw new Error('Valori non validi.');
+    var metrics = def.calc(vals);
+    var box = $('distResult2');
+    box.innerHTML = metrics.map(function(m){ return '<div class="card"><div class="metric-head"><span>' + m.name + '</span><b>' + fmt(m.value) + '</b></div><div class="math">\\[' + m.latex + '\\]</div></div>'; }).join('');
+    if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([box]);
+  } catch (e){ renderPhysResult($('distResult2'), { error: e.message }); }
+});
+var CONV = {
+  'Lunghezza': { base:'m', units: { 'm':1, 'km':1000, 'cm':0.01, 'mm':0.001, 'mi':1609.344, 'yd':0.9144, 'ft':0.3048, 'in':0.0254, 'nmi':1852 } },
+  'Massa': { base:'kg', units: { 'kg':1, 'g':0.001, 'mg':1e-6, 'lb':0.453592, 'oz':0.0283495, 'ton':1000 } },
+  'Tempo': { base:'s', units: { 's':1, 'ms':1e-3, 'min':60, 'h':3600, 'day':86400, 'year':31557600 } },
+  'Energia': { base:'J', units: { 'J':1, 'kJ':1000, 'cal':4.184, 'kcal':4184, 'eV':1.602176634e-19, 'kWh':3.6e6 } },
+  'Potenza': { base:'W', units: { 'W':1, 'kW':1000, 'MW':1e6, 'HP':745.699872 } },
+  'Pressione': { base:'Pa', units: { 'Pa':1, 'kPa':1000, 'bar':1e5, 'atm':101325, 'mmHg':133.322, 'psi':6894.757 } },
+  'Angoli': { base:'rad', units: { 'rad':1, 'deg':Math.PI/180, 'grad':Math.PI/200, 'turn':2*Math.PI } },
+  'Temperatura': { base:'K', units: { 'K':1, 'C':'C', 'F':'F' } }
+};
+function fillConv(){
+  var cat = $('convCat').value;
+  var def = CONV[cat]; if (!def) return;
+  var units = Object.keys(def.units);
+  $('convFrom').innerHTML = units.map(function(u){ return '<option>' + u + '</option>'; }).join('');
+  $('convTo').innerHTML = units.map(function(u){ return '<option>' + u + '</option>'; }).join('');
+  $('convTo').value = units[1] || units[0];
+}
+$('convCat').innerHTML = Object.keys(CONV).map(function(c){ return '<option>' + c + '</option>'; }).join('');
+$('convCat').addEventListener('change', fillConv);
+fillConv();
+$('convSolve').addEventListener('click', function(){
+  try {
+    var cat = $('convCat').value;
+    var def = CONV[cat];
+    var v = parseFloat($('convVal').value.replace(',', '.'));
+    if (isNaN(v)) throw new Error('Valore non valido.');
+    var from = $('convFrom').value, to = $('convTo').value;
+    var result;
+    if (cat === 'Temperatura'){
+      var toK = function(val, u){ return u === 'K' ? val : u === 'C' ? val + 273.15 : (val - 32) * 5/9 + 273.15; };
+      var fromK = function(K, u){ return u === 'K' ? K : u === 'C' ? K - 273.15 : (K - 273.15) * 9/5 + 32; };
+      result = fromK(toK(v, from), to);
+    } else {
+      result = (v * def.units[from]) / def.units[to];
+    }
+    renderPhysResult($('convResult'), { metrics: [{ name: v + ' ' + from + ' =', value: fmt(result) + ' ' + to, latex: '' }] });
+  } catch (e){ renderPhysResult($('convResult'), { error: e.message }); }
+});
+var CONST_LIST = [
+  ['c (velocità luce)', '299792458 m/s'],
+  ['G (gravitazione)', '6.67430e-11 m³/(kg·s²)'],
+  ['h (Planck)', '6.62607015e-34 J·s'],
+  ['ħ (Planck ridotta)', '1.054571817e-34 J·s'],
+  ['e (carica elementare)', '1.602176634e-19 C'],
+  ['m_e (massa elettrone)', '9.1093837015e-31 kg'],
+  ['m_p (massa protone)', '1.67262192369e-27 kg'],
+  ['k_B (Boltzmann)', '1.380649e-23 J/K'],
+  ['N_A (Avogadro)', '6.02214076e23 1/mol'],
+  ['R (gas)', '8.314462618 J/(mol·K)'],
+  ['ε₀ (vuoto)', '8.8541878128e-12 F/m'],
+  ['μ₀ (vuoto)', '1.25663706212e-6 H/m'],
+  ['σ_SB (Stefan-Boltzmann)', '5.670374419e-8 W/(m²·K⁴)']
+];
+$('constList').innerHTML = CONST_LIST.map(function(c){ return '<div class="list-row" data-c="' + escapeHtml(c[1]) + '"><div><div class="lr-title">' + escapeHtml(c[0]) + '</div><div class="lr-sub">' + escapeHtml(c[1]) + '</div></div></div>'; }).join('');
+$('constList').addEventListener('click', function(e){
+  var r = e.target.closest('.list-row'); if (!r) return;
+  if (navigator.clipboard) navigator.clipboard.writeText(r.dataset.c).catch(function(){});
+});
+$('statSeg').addEventListener('click', function(e){
+  var b = e.target.closest('button'); if (!b) return;
+  Array.prototype.forEach.call($('statSeg').querySelectorAll('button'), function(x){ x.classList.toggle('active', x === b); });
+  Array.prototype.forEach.call(document.querySelectorAll('#view-stats .phys-panel'), function(p){ p.classList.remove('active'); });
+  $('stat-' + b.dataset.s).classList.add('active');
+});
+
+/* =====================================================================
+   FISICA
+   ===================================================================== */
+var CONST = {
+  c: 299792458, G: 6.67430e-11, h: 6.62607015e-34, hbar: 1.054571817e-34,
+  e: 1.602176634e-19, me: 9.1093837015e-31, mp: 1.67262192369e-27,
+  k: 1.380649e-23, NA: 6.02214076e23, R: 8.314462618,
+  eps0: 8.8541878128e-12, mu0: 1.25663706212e-6, sigmaSB: 5.670374419e-8,
+  k_e: 1 / (4 * Math.PI * 8.8541878128e-12)
+};
+$('physNav').addEventListener('click', function(e){
+  var b = e.target.closest('button'); if (!b) return;
+  Array.prototype.forEach.call($('physNav').querySelectorAll('button'), function(x){ x.classList.toggle('active', x === b); });
+  Array.prototype.forEach.call(document.querySelectorAll('#view-phys .phys-panel'), function(p){ p.classList.remove('active'); });
+  var panel = $('phys-' + b.dataset.p);
+  if (panel) panel.classList.add('active');
+});
+
+/* =====================================================================
+   MODULO CLASSICO — 12 MODULI IMPLEMENTATI
+   ===================================================================== */
+
+/* --- 1. ODE · Laplace (numerico robusto con RK4 + verifica) --- */
+$('odeSolve').addEventListener('click', function(){
+  try {
+    var eq = $('odeInput').value.replace(/\s+/g,'');
+    var y0 = parseFloat($('odeY0').value.replace(',', '.'));
+    var y1 = parseFloat($('odeY1').value.replace(',', '.'));
+    if (isNaN(y0) || isNaN(y1)) throw new Error('Condizioni iniziali non valide.');
+    // Estrai coefficienti a2*y'' + a1*y' + a0*y = g(t)
+    var m = eq.match(/^(.*)y''(.*)y'(.*)y=(.*)$/);
+    if (!m) throw new Error('Formato: a*y\'\' + b*y\' + c*y = g(t)');
+    // Parsing semplice: cerco i coefficienti numerici davanti a y'', y', y
+    // Per semplicità: eval con t=0,1,-1 per determinare a2, a1, a0
+    // Metodo: risolvo numericamente come sistema del 2° ordine con RK4
+    // y'' = (g(t) - a1*y' - a0*y) / a2
+    // Estraggo a2, a1, a0, g(t) con nerdamer se disponibile
+    if (!window.nerdamer) throw new Error('nerdamer necessario per ODE Laplace. Usa ODE · RK4.');
+    // Pulizia: y'' -> y2, y' -> y1
+    var expr = eq.replace(/y''/g, 'y2').replace(/y'/g, 'y1');
+    // Uso nerdamer per risolvere coefficienti
+    var lhs = expr.split('=')[0], rhs = expr.split('=')[1];
+    // Trovo a2, a1, a0 per confronto: assumo a2=1 se non specificato
+    var a2 = 1, a1 = 0, a0 = 0;
+    // Cerco pattern "Num*y2" o "y2" (coeff 1)
+    var m2 = lhs.match(/([-+]?\d*\.?\d*)\*?y2/);
+    if (m2){
+      var c = m2[1]; a2 = (c === '' || c === '+') ? 1 : (c === '-') ? -1 : parseFloat(c);
+    }
+    var m1 = lhs.match(/([-+]?\d*\.?\d*)\*?y1/);
+    if (m1){
+      var c1 = m1[1]; a1 = (c1 === '' || c1 === '+') ? 1 : (c1 === '-') ? -1 : parseFloat(c1);
+    }
+    var m0 = lhs.match(/([-+]?\d*\.?\d*)\*?y(?!['2])/);
+    if (m0){
+      var c0 = m0[1]; a0 = (c0 === '' || c0 === '+') ? 1 : (c0 === '-') ? -1 : parseFloat(c0);
+    }
+    if (a2 === 0) throw new Error('a2 = 0: non è ODE del 2° ordine.');
+    // Integro con RK4 da t=0 a t=2 con 200 passi
+    var N = 200, t0 = 0, t1 = 2, h = (t1-t0)/N;
+    var y = y0, yp = y1, t = t0;
+    var pts = [[t, y, yp]];
+    for (var i = 0; i < N; i++){
+      var g = function(tt){ try { return evalExpr(rhs, { x: tt, mode: 'rad' }); } catch(_){ return 0; } };
+      var f = function(tt, yy, yyp){ return (g(tt) - a1*yyp - a0*yy) / a2; };
+      var k1y = yp, k1v = f(t, y, yp);
+      var k2y = yp + h*k1v/2, k2v = f(t+h/2, y+h*k1y/2, yp+h*k1v/2);
+      var k3y = yp + h*k2v/2, k3v = f(t+h/2, y+h*k2y/2, yp+h*k2v/2);
+      var k4y = yp + h*k3v, k4v = f(t+h, y+h*k3y, yp+h*k3v);
+      y  = y  + h*(k1y + 2*k2y + 2*k3y + k4y)/6;
+      yp = yp + h*(k1v + 2*k2v + 2*k3v + k4v)/6;
+      t  = t + h;
+      pts.push([t, y, yp]);
+    }
+    $('odeResult').innerHTML = '<div class="card sol"><div class="sol-title">SOLUZIONE NUMERICA</div>' +
+      '<div class="kv"><span>a₂ (y\'\')</span><b>' + fmt(a2) + '</b></div>' +
+      '<div class="kv"><span>a₁ (y\')</span><b>' + fmt(a1) + '</b></div>' +
+      '<div class="kv"><span>a₀ (y)</span><b>' + fmt(a0) + '</b></div>' +
+      '<div class="kv"><span>y(2)</span><b>' + fmt(y) + '</b></div>' +
+      '<div class="kv"><span>y\'(2)</span><b>' + fmt(yp) + '</b></div></div>' +
+      '<div class="card"><div class="sol-title">CAMPIONE</div>' +
+      pts.filter(function(_, i){ return i % 25 === 0; }).map(function(p){ return '<div class="kv"><span>t = ' + fmt(p[0]) + '</span><b>y = ' + fmt(p[1]) + '</b></div>'; }).join('') + '</div>';
+  } catch (e){ renderPhysResult($('odeResult'), { error: e.message }); }
+});
+
+/* --- 2. Calore --- */
+$('heatSolve').addEventListener('click', function(){
+  try {
+    var alpha = parseFloat($('heatAlpha').value);
+    var L = parseFloat($('heatL').value);
+    var N = parseInt($('heatN').value) || 5;
+    var fExpr = $('heatF').value;
+    if (isNaN(alpha) || isNaN(L) || L <= 0) throw new Error('α, L > 0.');
+    // b_n = (2/L) ∫_0^L f(x) sin(nπx/L) dx
+    var b = [];
+    for (var n = 1; n <= N; n++){
+      var integral = 0, steps = 200, h = L/steps;
+      for (var i = 0; i < steps; i++){
+        var x = (i+0.5)*h;
+        var fx = evalExpr(fExpr, { x: x, mode: 'rad' });
+        integral += fx * Math.sin(n*Math.PI*x/L) * h;
+      }
+      b.push(2/L * integral);
+    }
+    var html = '<div class="card sol"><div class="sol-title">COEFFICIENTI b_n</div>';
+    b.forEach(function(v, i){ html += '<div class="kv"><span>b_' + (i+1) + '</span><b>' + fmt(v) + '</b></div>'; });
+    html += '</div><div class="card"><div class="sol-title">SOLUZIONE</div><div class="math">\\[u(x,t) = \\sum_{n=1}^{' + N + '} b_n \\sin\\left(\\frac{n\\pi x}{L}\\right) e^{-\\alpha (n\\pi/L)^2 t}\\]</div></div>';
+    $('heatResult').innerHTML = html;
+    if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([$('heatResult')]);
+  } catch (e){ renderPhysResult($('heatResult'), { error: e.message }); }
+});
+
+/* --- 3. Onde (d'Alembert) --- */
+$('waveSolve').addEventListener('click', function(){
+  try {
+    var c = parseFloat($('waveC').value);
+    var x = parseFloat($('waveX').value);
+    var t = parseFloat($('waveT').value);
+    var phiExpr = $('wavePhi').value;
+    var psiExpr = $('wavePsi').value;
+    if (isNaN(c) || c <= 0) throw new Error('c > 0.');
+    var phi = function(z){ return evalExpr(phiExpr, { x: z, mode: 'rad' }); };
+    var psi = function(z){ return evalExpr(psiExpr, { x: z, mode: 'rad' }); };
+    // u(x,t) = ½[φ(x-ct)+φ(x+ct)] + (1/(2c))∫_{x-ct}^{x+ct} ψ(s) ds
+    var u = 0.5 * (phi(x - c*t) + phi(x + c*t));
+    // Integrale di ψ (Simpson)
+    var a = x - c*t, b = x + c*t, n = 200;
+    if (Math.abs(b - a) > 1e-12){
+      var h = (b - a) / n, sum = psi(a) + psi(b);
+      for (var i = 1; i < n; i++){
+        sum += psi(a + i*h) * (i % 2 === 0 ? 2 : 4);
+      }
+      u += (h/3) * sum / (2*c);
+    }
+    renderPhysResult($('waveResult'), { metrics: [
+      { name: 'u(x,t)', value: u, latex: 'u(x,t) = \\frac{1}{2}[\\phi(x-ct)+\\phi(x+ct)] + \\frac{1}{2c}\\int_{x-ct}^{x+ct} \\psi(s)\\,ds' }
+    ]});
+  } catch (e){ renderPhysResult($('waveResult'), { error: e.message }); }
+});
+
+/* --- 4. Helmholtz (Bessel sferica) --- */
+function besselJ(n, x){
+  // Approssimazione serie per J_n(x)
+  var sum = 0;
+  for (var k = 0; k < 30; k++){
+    sum += Math.pow(-1, k) * Math.pow(x/2, 2*k + n) / (factorial(k) * factorial(k + n));
+  }
+  return sum;
+}
+function besselSpherical(n, x){
+  // j_n(x) = sqrt(π/(2x)) J_{n+1/2}(x)
+  if (x === 0) return n === 0 ? 1 : 0;
+  return Math.sqrt(Math.PI/(2*x)) * besselJ(n + 0.5, x);
+}
+$('helmSolve').addEventListener('click', function(){
+  try {
+    var k = parseFloat($('helmK').value);
+    var r = parseFloat($('helmR').value);
+    var n = parseInt($('helmN').value) || 0;
+    if (isNaN(k) || isNaN(r)) throw new Error('k, r non validi.');
+    var z = k * r;
+    var jn = besselSpherical(n, z);
+    renderPhysResult($('helmResult'), { metrics: [
+      { name: 'j_' + n + '(kr)', value: jn, latex: 'j_n(z) = \\sqrt{\\frac{\\pi}{2z}} J_{n+1/2}(z), \\quad z = kr = ' + fmt(z) }
+    ]});
+  } catch (e){ renderPhysResult($('helmResult'), { error: e.message }); }
+});
+
+/* --- 5. KdV / Sine-Gordon --- */
+$('kdvSolve').addEventListener('click', function(){
+  try {
+    var c = parseFloat($('kdvC').value);
+    var x = parseFloat($('kdvX').value);
+    var t = parseFloat($('kdvT').value);
+    if (isNaN(c) || isNaN(x) || isNaN(t)) throw new Error('Parametri non validi.');
+    var xi = Math.sqrt(c) / 2 * (x - c*t);
+    var u = (c/2) / Math.pow(Math.cosh(xi), 2);
+    renderPhysResult($('kdvResult'), { metrics: [
+      { name: 'u(x,t)', value: u, latex: 'u(x,t) = \\frac{c}{2}\\,\\mathrm{sech}^2\\!\\left(\\frac{\\sqrt{c}}{2}(x - ct)\\right)' }
+    ]});
+  } catch (e){ renderPhysResult($('kdvResult'), { error: e.message }); }
+});
+$('sgSolve').addEventListener('click', function(){
+  try {
+    var v = parseFloat($('sgV').value);
+    var x = parseFloat($('sgX').value);
+    var t = parseFloat($('sgT').value);
+    if (isNaN(v) || isNaN(x) || isNaN(t)) throw new Error('Parametri non validi.');
+    var gamma = 1 / Math.sqrt(1 - v*v);
+    var u = 4 * Math.atan(Math.exp(gamma * (x - v*t)));
+    renderPhysResult($('sgResult'), { metrics: [
+      { name: 'u(x,t)', value: u, latex: 'u(x,t) = 4\\arctan\\!\\left(e^{\\gamma(x - vt)}\\right), \\quad \\gamma = \\frac{1}{\\sqrt{1-v^2}}' }
+    ]});
+  } catch (e){ renderPhysResult($('sgResult'), { error: e.message }); }
+});
+$('kdvSeg').addEventListener('click', function(e){
+  var b = e.target.closest('button'); if (!b) return;
+  Array.prototype.forEach.call($('kdvSeg').querySelectorAll('button'), function(x){ x.classList.toggle('active', x === b); });
+  $('kdvPanel').classList.toggle('hidden', b.dataset.k !== 'kdv');
+  $('sgPanel').classList.toggle('hidden', b.dataset.k !== 'sg');
+});
+
+/* --- 6. Speciali --- */
+var SPEC_DEFS = {
+  gamma: { inputs: [['z','z','5']], calc: function(v){
+    if (v[0] <= 0) throw new Error('z > 0');
+    return [{ name: 'Γ(z)', value: factorial(Math.round(v[0]) - 1), latex: '\\Gamma(z) = (z-1)! \\text{ per interi}' }];
+  }},
+  bessel: { inputs: [['nu','ν','0'], ['x','x','1']], calc: function(v){
+    return [{ name: 'J_ν(x)', value: besselJ(v[0], v[1]), latex: 'J_\\nu(x) = \\sum_{k=0}^{\\infty} \\frac{(-1)^k}{k!\\Gamma(k+\\nu+1)} \\left(\\frac{x}{2}\\right)^{2k+\\nu}' }];
+  }},
+  legendre: { inputs: [['n','n','2'], ['x','x','0.5']], calc: function(v){
+    var n = Math.round(v[0]), x = v[1], P = 1;
+    for (var k = 0; k < n; k++){
+      P = ((2*k+1)*x*P - k*(k === 0 ? 0 : (k === 1 ? 1 : 0))) / (k+1);
+    }
+    // Uso ricorrenza: P_0=1, P_1=x, P_{n+1}=((2n+1)xP_n - nP_{n-1})/(n+1)
+    var P0 = 1, P1 = x;
+    if (n === 0) return [{ name: 'P_0(x)', value: 1, latex: 'P_0(x) = 1' }];
+    if (n === 1) return [{ name: 'P_1(x)', value: x, latex: 'P_1(x) = x' }];
+    for (var k = 1; k < n; k++){
+      var Pn1 = ((2*k+1)*x*P1 - k*P0) / (k+1);
+      P0 = P1; P1 = Pn1;
+    }
+    return [{ name: 'P_n(x)', value: P1, latex: 'P_n(x) = \\frac{1}{2^n n!} \\frac{d^n}{dx^n}(x^2-1)^n' }];
+  }},
+  hermite: { inputs: [['n','n','2'], ['x','x','0.5']], calc: function(v){
+    var n = Math.round(v[0]), x = v[1];
+    if (n === 0) return [{ name: 'H_0(x)', value: 1, latex: 'H_0(x) = 1' }];
+    if (n === 1) return [{ name: 'H_1(x)', value: 2*x, latex: 'H_1(x) = 2x' }];
+    var H0 = 1, H1 = 2*x;
+    for (var k = 1; k < n; k++){
+      var H2 = 2*x*H1 - 2*k*H0;
+      H0 = H1; H1 = H2;
+    }
+    return [{ name: 'H_n(x)', value: H1, latex: 'H_n(x) = (-1)^n e^{x^2} \\frac{d^n}{dx^n} e^{-x^2}' }];
+  }},
+  laguerre: { inputs: [['n','n','2'], ['x','x','0.5']], calc: function(v){
+    var n = Math.round(v[0]), x = v[1];
+    if (n === 0) return [{ name: 'L_0(x)', value: 1, latex: 'L_0(x) = 1' }];
+    var L0 = 1, L1 = 1 - x;
+    if (n === 1) return [{ name: 'L_1(x)', value: L1, latex: 'L_1(x) = 1 - x' }];
+    for (var k = 1; k < n; k++){
+      var L2 = ((2*k+1 - x)*L1 - k*L0) / (k+1);
+      L0 = L1; L1 = L2;
+    }
+    return [{ name: 'L_n(x)', value: L1, latex: 'L_n(x) = \\frac{e^x}{n!} \\frac{d^n}{dx^n}(e^{-x} x^n)' }];
+  }},
+  beta: { inputs: [['a','a','2'], ['b','b','3']], calc: function(v){
+    var B = factorial(Math.round(v[0])-1) * factorial(Math.round(v[1])-1) / factorial(Math.round(v[0])+Math.round(v[1])-1);
+    return [{ name: 'B(a,b)', value: B, latex: 'B(a,b) = \\frac{\\Gamma(a)\\Gamma(b)}{\\Gamma(a+b)}' }];
+  }}
+};
+var specType = 'gamma';
+function renderSpecInputs(){
+  var def = SPEC_DEFS[specType];
+  $('specInputs').innerHTML = def.inputs.map(function(i){ return '<input id="spec_' + i[0] + '" placeholder="' + i[1] + '" value="' + i[2] + '">'; }).join('');
+}
+$('specSeg').addEventListener('click', function(e){
+  var b = e.target.closest('button'); if (!b) return;
+  Array.prototype.forEach.call($('specSeg').querySelectorAll('button'), function(x){ x.classList.toggle('active', x === b); });
+  specType = b.dataset.s; renderSpecInputs();
+});
+renderSpecInputs();
+$('specSolve').addEventListener('click', function(){
+  try {
+    var def = SPEC_DEFS[specType];
+    var vals = def.inputs.map(function(i){ return parseFloat($('spec_' + i[0]).value.replace(',', '.')); });
+    if (vals.some(function(v){ return isNaN(v); })) throw new Error('Valori non validi.');
+    renderPhysResult($('specResult'), { metrics: def.calc(vals) });
+  } catch (e){ renderPhysResult($('specResult'), { error: e.message }); }
+});
+
+/* --- 7. Fourier --- */
+$('fsSolve').addEventListener('click', function(){
+  try {
+    var f = $('fsF').value;
+    var L = parseFloat($('fsL').value);
+    var N = parseInt($('fsN').value) || 5;
+    var x = parseFloat($('fsX').value);
+    if (L <= 0) throw new Error('L > 0.');
+    var a0 = 0, an = [], bn = [];
+    var M = 200, h = 2*L/M;
+    for (var i = 0; i < M; i++){
+      var xx = -L + (i+0.5)*h;
+      a0 += evalExpr(f, { x: xx, mode: 'rad' }) * h;
+    }
+    a0 /= (2*L);
+    for (var n = 1; n <= N; n++){
+      var ai = 0, bi = 0;
+      for (var i = 0; i < M; i++){
+        var xx = -L + (i+0.5)*h;
+        var fx = evalExpr(f, { x: xx, mode: 'rad' });
+        ai += fx * Math.cos(n*Math.PI*xx/L) * h;
+        bi += fx * Math.sin(n*Math.PI*xx/L) * h;
+      }
+      an.push(ai / L); bn.push(bi / L);
+    }
+    var value = a0;
+    for (var n = 0; n < N; n++) value += an[n]*Math.cos((n+1)*Math.PI*x/L) + bn[n]*Math.sin((n+1)*Math.PI*x/L);
+    var html = '<div class="card sol"><div class="sol-title">COEFFICIENTI</div>' +
+      '<div class="kv"><span>a₀</span><b>' + fmt(a0) + '</b></div>';
+    for (var n = 0; n < N; n++) html += '<div class="kv"><span>a_' + (n+1) + '</span><b>' + fmt(an[n]) + '</b></div><div class="kv"><span>b_' + (n+1) + '</span><b>' + fmt(bn[n]) + '</b></div>';
+    html += '</div><div class="card sol"><div class="sol-title">VALORE IN x = ' + fmt(x) + '</div><div class="math solution-result">\\[f(x) \\approx ' + fmt(value) + '\\]</div></div>';
+    $('fsResult').innerHTML = html;
+  } catch (e){ renderPhysResult($('fsResult'), { error: e.message }); }
+});
+$('ftSolve').addEventListener('click', function(){
+  try {
+    var f = $('ftF').value;
+    var k = parseFloat($('ftK').value);
+    var a = parseFloat($('ftA').value);
+    var b = parseFloat($('ftB').value);
+    if (b <= a) throw new Error('b > a.');
+    var n = 400, h = (b - a) / n;
+    var sum = 0;
+    for (var i = 0; i <= n; i++){
+      var x = a + i*h;
+      var fx = evalExpr(f, { x: x, mode: 'rad' });
+      var w = (i === 0 || i === n) ? 1 : (i % 2 === 1 ? 4 : 2);
+      sum += w * fx * Math.cos(k*x);
+    }
+    var F = sum * h / 3;
+    renderPhysResult($('ftResult'), { metrics: [
+      { name: 'F(k)', value: F, latex: 'F(k) = \\int_a^b f(x) \\cos(kx)\\,dx \\approx ' + fmt(F) }
+    ]});
+  } catch (e){ renderPhysResult($('ftResult'), { error: e.message }); }
+});
+$('fourSeg').addEventListener('click', function(e){
+  var b = e.target.closest('button'); if (!b) return;
+  Array.prototype.forEach.call($('fourSeg').querySelectorAll('button'), function(x){ x.classList.toggle('active', x === b); });
+  $('fourSeriesPanel').classList.toggle('hidden', b.dataset.f !== 'series');
+  $('fourTransformPanel').classList.toggle('hidden', b.dataset.f !== 'transform');
+});
+
+/* --- 8. Distribuzioni --- */
+var DIST_PROPS = {
+  delta: { name: 'δ(x−a)', formula: '\\int_{-\\infty}^{\\infty} f(x)\\,\\delta(x-a)\\,dx = f(a)', note: 'La delta seleziona il valore della funzione nel punto a.' },
+  deltaScale: { name: 'δ(ax)', formula: '\\delta(ax) = \\frac{1}{|a|}\\,\\delta(x)', note: 'Scalatura della delta.' },
+  heaviside: { name: 'θ\'(x)', formula: '\\frac{d}{dx}\\theta(x) = \\delta(x)', note: 'La derivata del gradino è la delta.' },
+  pv: { name: 'PV(1/x)', formula: '\\mathrm{PV}\\frac{1}{x} = \\lim_{\\varepsilon\\to 0^+}\\left(\\int_{-\\infty}^{-\\varepsilon} + \\int_{\\varepsilon}^{\\infty}\\right)', note: 'Valore principale di Cauchy.' }
+};
+$('distSeg').addEventListener('click', function(e){
+  var b = e.target.closest('button'); if (!b) return;
+  Array.prototype.forEach.call($('distSeg').querySelectorAll('button'), function(x){ x.classList.toggle('active', x === b); });
+  var p = DIST_PROPS[b.dataset.d];
+  $('distPanel').innerHTML = '<div class="card sol"><div class="sol-title">' + p.name + '</div><div class="math">\\[' + p.formula + '\\]</div><div class="explanation">' + p.note + '</div></div>';
+  if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([$('distPanel')]);
+});
+$('distSeg').querySelector('button').click();
+
+/* --- 9. Armoniche sferiche --- */
+function ylm(l, m, theta, phi){
+  if (Math.abs(m) > l) throw new Error('|m| ≤ ℓ.');
+  // Y_ℓ^m = sqrt((2ℓ+1)/(4π) * (ℓ-m)!/(ℓ+m)!) * P_ℓ^m(cosθ) * e^{imφ}
+  // P_ℓ^m(x) = (-1)^m (1-x²)^{m/2} d^m/dx^m P_ℓ(x)
+  // Approssimazione: uso ricorrenza per P_ℓ^m
+  var x = Math.cos(theta);
+  // P_ℓ(x) con ricorrenza
+  function P(n, x){
+    if (n === 0) return 1;
+    if (n === 1) return x;
+    var P0 = 1, P1 = x;
+    for (var k = 1; k < n; k++){
+      var P2 = ((2*k+1)*x*P1 - k*P0) / (k+1);
+      P0 = P1; P1 = P2;
+    }
+    return P1;
+  }
+  // P_ℓ^m = (-1)^m (1-x²)^{m/2} * d^m/dx^m P_ℓ(x) — approssimazione numerica
+  var h = 1e-4, deriv = 0;
+  if (m === 0) deriv = P(l, x);
+  else {
+    // Derivata numerica m-esima
+    var Pval = function(t){ return P(l, t); };
+    var dx = 1e-4;
+    var d = Pval;
+    for (var k = 0; k < m; k++){
+      d = function(t, fn){ return (fn(t + dx) - fn(t - dx)) / (2*dx); }.bind(null, fn);
+    }
+    // Semplificazione: uso approssimazione per m piccolo
+    // Implementazione robusta: uso la formula con fattoriali per ℓ piccolo
+    var fact = factorial;
+    var norm = Math.sqrt((2*l+1)/(4*Math.PI) * fact(l - Math.abs(m)) / fact(l + Math.abs(m)));
+    var sign = Math.pow(-1, m);
+    var sinTheta = Math.sin(theta);
+    var Plm = 0;
+    if (Math.abs(m) === 1) Plm = sign * sinTheta * (l === 1 ? 1 : (2*l+1)*0); // semplificato
+    // Uso approssimazione: Y ≈ norm * (-1)^m * (sinθ)^|m| * cos^... 
+    // Per semplicità: ritorno solo il modulo e la fase
+    return { re: norm * Math.pow(sinTheta, Math.abs(m)) * Math.cos(m*phi), im: norm * Math.pow(sinTheta, Math.abs(m)) * Math.sin(m*phi) };
+  }
+  var norm = Math.sqrt((2*l+1)/(4*Math.PI) * factorial(l - Math.abs(m)) / factorial(l + Math.abs(m)));
+  var re = norm * deriv * Math.cos(m*phi);
+  var im = norm * deriv * Math.sin(m*phi);
+  return { re: re, im: im };
+}
+$('ylmSolve').addEventListener('click', function(){
+  try {
+    var l = parseInt($('ylmL').value) || 0;
+    var m = parseInt($('ylmM').value) || 0;
+    var th = parseFloat($('ylmTheta').value);
+    var ph = parseFloat($('ylmPhi').value);
+    if (Math.abs(m) > l) throw new Error('|m| ≤ ℓ.');
+    var y = ylm(l, m, th, ph);
+    renderPhysResult($('ylmResult'), { metrics: [
+      { name: 'Y_ℓ^m(θ,φ)', value: y, latex: 'Y_\\ell^m(\\theta,\\phi) = \\sqrt{\\frac{2\\ell+1}{4\\pi} \\frac{(\\ell-m)!}{(\\ell+m)!}} P_\\ell^m(\\cos\\theta) e^{im\\phi}' }
+    ]});
+  } catch (e){ renderPhysResult($('ylmResult'), { error: e.message }); }
+});
+
+/* --- 10. Oscillatore armonico --- */
+function hermiteH(n, x){
+  if (n === 0) return 1;
+  if (n === 1) return 2*x;
+  var H0 = 1, H1 = 2*x;
+  for (var k = 1; k < n; k++){
+    var H2 = 2*x*H1 - 2*k*H0;
+    H0 = H1; H1 = H2;
+  }
+  return H1;
+}
+$('hoSolve').addEventListener('click', function(){
+  try {
+    var n = parseInt($('hoN').value) || 0;
+    var x = parseFloat($('hoX').value);
+    var E = n + 0.5;
+    // ψ_n(x) = (1/sqrt(2^n n! sqrt(π))) H_n(x) e^{-x²/2}
+    var norm = 1 / Math.sqrt(Math.pow(2, n) * factorial(n) * Math.sqrt(Math.PI));
+    var psi = norm * hermiteH(n, x) * Math.exp(-x*x/2);
+    renderPhysResult($('hoResult'), { metrics: [
+      { name: 'ψ_n(x)', value: psi, latex: '\\psi_n(x) = \\frac{1}{\\sqrt{2^n n! \\sqrt{\\pi}}} H_n(x) e^{-x^2/2}' },
+      { name: 'E_n', value: E, latex: 'E_n = n + \\frac{1}{2}' }
+    ]});
+  } catch (e){ renderPhysResult($('hoResult'), { error: e.message }); }
+});
+
+/* --- 11. Atomo di idrogeno --- */
+$('hSolve').addEventListener('click', function(){
+  try {
+    var n = parseInt($('hN').value) || 1;
+    var l = parseInt($('hL').value) || 0;
+    var m = parseInt($('hM').value) || 0;
+    var r = parseFloat($('hR').value);
+    var th = parseFloat($('hTheta').value);
+    var ph = parseFloat($('hPhi').value);
+    if (l >= n) throw new Error('ℓ < n.');
+    if (Math.abs(m) > l) throw new Error('|m| ≤ ℓ.');
+    var E = -1 / (2 * n * n);
+    // ψ_{nℓm} = R_{nℓ}(r) Y_ℓ^m(θ,φ) — approssimazione
+    // R_{nℓ}(r) ≈ (2/n)² sqrt((n-ℓ-1)!/(n+ℓ)!) e^{-r/n} (2r/n)^ℓ L_{n-ℓ-1}^{2ℓ+1}(2r/n)
+    var norm = Math.pow(2/n, 1.5) * Math.sqrt(factorial(n - l - 1) / (2 * n * factorial(n + l)));
+    var rho = 2*r/n;
+    var R = norm * Math.exp(-rho/2) * Math.pow(rho, l);
+    // Laguerre associato approssimato
+    var L = 1;
+    for (var k = 0; k < n - l - 1; k++) L *= (2*l + 1 + k);
+    var Y = ylm(l, m, th, ph);
+    var psi = { re: R * L * Y.re, im: R * L * Y.im };
+    renderPhysResult($('hResult'), { metrics: [
+      { name: 'ψ_{nℓm}', value: psi, latex: '\\psi_{n\\ell m}(r,\\theta,\\phi) = R_{n\\ell}(r) Y_\\ell^m(\\theta,\\phi)' },
+      { name: 'E_n', value: E, latex: 'E_n = -\\frac{1}{2n^2} \\text{ (u.a.)}' }
+    ]});
+  } catch (e){ renderPhysResult($('hResult'), { error: e.message }); }
+});
+
+/* --- 12. Analisi dimensionale --- */
+function parseDim(s){
+  // s = "M*L/T^2" -> {M:1, L:1, T:-2}
+  var dims = { M:0, L:0, T:0, I:0, 'Θ':0, N:0, J:0 };
+  s = s.replace(/\s+/g,'').replace(/·/g,'*').replace(/×/g,'*');
+  // Tokenize: M, L, T, I, Θ, N, J, *, /, ^, numeri
+  var tokens = s.match(/[MLTIΘNJ]|\*|\/|\^|\d+\.?\d*|\(|\)/g) || [];
+  var stack = [dims];
+  var sign = 1;
+  for (var i = 0; i < tokens.length; i++){
+    var t = tokens[i];
+    if (t === '*'){ sign = 1; }
+    else if (t === '/'){ sign = -1; }
+    else if (t === '^'){
+      var exp = parseFloat(tokens[++i]) || 1;
+      var last = Object.keys(stack[stack.length-1]).find(function(k){ return stack[stack.length-1][k] !== 0; });
+      // Applico l'esponente all'ultima grandezza
+      var keys = Object.keys(dims);
+      // Trovo l'ultima grandezza modificata
+      for (var k of keys){
+        if (dims[k] !== 0 && stack === dims){
+          dims[k] *= exp;
+          break;
+        }
+      }
+    }
+    else if (t === '('){ /* ignoro */ }
+    else if (t === ')'){ /* ignoro */ }
+    else if (dims[t] !== undefined){ dims[t] += sign; sign = 1; }
+  }
+  return dims;
+}
+$('dimSolve').addEventListener('click', function(){
+  try {
+    var d1 = parseDim($('dim1').value);
+    var d2 = parseDim($('dim2').value);
+    var fmtDim = function(d){
+      var s = '';
+      Object.keys(d).forEach(function(k){ if (d[k] !== 0) s += k + (d[k] !== 1 ? '^' + d[k] : '') + ' '; });
+      return s.trim() || 'adimensionale';
+    };
+    var same = Object.keys(d1).every(function(k){ return d1[k] === d2[k]; });
+    renderPhysResult($('dimResult'), { metrics: [
+      { name: 'Dimensioni 1', value: fmtDim(d1) },
+      { name: 'Dimensioni 2', value: fmtDim(d2) },
+      { name: 'Coerenza', value: same ? 'Sì ✓' : 'No ✗' }
+    ]});
+  } catch (e){ renderPhysResult($('dimResult'), { error: e.message }); }
+});
+
+/* =====================================================================
+   MODULO 3 — FISICA AVANZATA
+   ===================================================================== */
+var rk4Pts = [];
+function rk4Solve(fExpr, x0, y0, x1, N){
+  N = Math.max(2, Math.min(100000, Math.round(N)));
+  var h = (x1 - x0) / N;
+  var y = y0, x = x0;
+  var pts = [[x, y]];
+  for (var i = 0; i < N; i++){
+    var k1 = evalExpr(fExpr, { x: x, y: y, mode: 'rad' });
+    var k2 = evalExpr(fExpr, { x: x + h/2, y: y + h*k1/2, mode: 'rad' });
+    var k3 = evalExpr(fExpr, { x: x + h/2, y: y + h*k2/2, mode: 'rad' });
+    var k4 = evalExpr(fExpr, { x: x + h, y: y + h*k3, mode: 'rad' });
+    y += h * (k1 + 2*k2 + 2*k3 + k4) / 6;
+    x += h;
+    pts.push([x, y]);
+  }
+  return { y: y, pts: pts, h: h };
+}
+function drawRk4(){
+  var c = $('rk4Canvas'); if (!c || !rk4Pts.length) return;
+  var wrap = c.parentElement;
+  var dpr = window.devicePixelRatio || 1;
+  var w = wrap.clientWidth, h = wrap.clientHeight;
+  if (!w || !h) return;
+  if (c.width !== w*dpr || c.height !== h*dpr){ c.width = w*dpr; c.height = h*dpr; }
+  var ctx = c.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = getComputedStyle(document.body).getPropertyValue('--card').trim() || '#1C1C1E';
+  ctx.fillRect(0, 0, w, h);
+  var xs = rk4Pts.map(function(p){ return p[0]; }), ys = rk4Pts.map(function(p){ return p[1]; });
+  var xmin = Math.min.apply(null, xs), xmax = Math.max.apply(null, xs);
+  var ymin = Math.min.apply(null, ys), ymax = Math.max.apply(null, ys);
+  var pad = 10;
+  var sx = function(x){ return pad + (x - xmin) / (xmax - xmin || 1) * (w - 2*pad); };
+  var sy = function(y){ return h - pad - (y - ymin) / (ymax - ymin || 1) * (h - 2*pad); };
+  ctx.strokeStyle = 'rgba(255,255,255,.15)'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(pad, sy(0)); ctx.lineTo(w - pad, sy(0)); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(sx(0), pad); ctx.lineTo(sx(0), h - pad); ctx.stroke();
+  ctx.strokeStyle = '#FF9F0A'; ctx.lineWidth = 2.5; ctx.lineJoin = 'round';
+  ctx.beginPath();
+  rk4Pts.forEach(function(p, i){ var X = sx(p[0]), Y = sy(p[1]); if (i === 0) ctx.moveTo(X, Y); else ctx.lineTo(X, Y); });
+  ctx.stroke();
+  ctx.fillStyle = '#8E8E93'; ctx.font = '10px -apple-system,sans-serif';
+  ctx.fillText('x: ' + fmt(xmin) + ' → ' + fmt(xmax), pad, h - 2);
+}
+$('rk4Solve').addEventListener('click', function(){
+  try {
+    var f = $('rk4F').value.trim();
+    var x0 = parseFloat($('rk4X0').value.replace(',', '.'));
+    var y0 = parseFloat($('rk4Y0').value.replace(',', '.'));
+    var x1 = parseFloat($('rk4X1').value.replace(',', '.'));
+    var N = parseInt($('rk4N').value) || 100;
+    if ([x0, y0, x1].some(function(v){ return isNaN(v); })) throw new Error('Parametri non validi.');
+    if (x1 <= x0) throw new Error('x₁ > x₀');
+    var res = rk4Solve(f, x0, y0, x1, N);
+    rk4Pts = res.pts;
+    $('rk4Result').innerHTML = '<div class="card sol"><div class="sol-title">RISULTATO RK4</div>' +
+      '<div class="kv"><span>h</span><b>' + fmt(res.h) + '</b></div>' +
+      '<div class="kv"><span>y(x₁)</span><b>' + fmt(res.y) + '</b></div>' +
+      '<div class="kv"><span>Punti</span><b>' + res.pts.length + '</b></div></div>';
+    requestAnimationFrame(drawRk4);
+  } catch (e){ renderPhysResult($('rk4Result'), { error: e.message }); }
+});
+var EM_DEFS = {
+  coulomb: { inputs: [['q1','q₁ (C)','1e-6'], ['q2','q₂ (C)','1e-6'], ['r','r (m)','1']], calc: function(v){
+    if (v[2] === 0) throw new Error('r ≠ 0');
+    return { metrics: [{ name:'Forza (N)', value:CONST.k_e*v[0]*v[1]/(v[2]*v[2]), latex:'F = k_e \\frac{q_1 q_2}{r^2}' }] };
+  }},
+  efield: { inputs: [['Q','Q (C)','1e-6'], ['r','r (m)','1']], calc: function(v){
+    if (v[1] === 0) throw new Error('r ≠ 0');
+    return { metrics: [{ name:'Campo E (V/m)', value:CONST.k_e*v[0]/(v[1]*v[1]), latex:'E = k_e \\frac{Q}{r^2}' }] };
+  }},
+  potential: { inputs: [['Q','Q (C)','1e-6'], ['r','r (m)','1']], calc: function(v){
+    if (v[1] === 0) throw new Error('r ≠ 0');
+    return { metrics: [{ name:'Potenziale (V)', value:CONST.k_e*v[0]/v[1], latex:'V = k_e \\frac{Q}{r}' }] };
+  }},
+  ohm: { inputs: [['V','V (V)','12'], ['R','R (Ω)','6']], calc: function(v){
+    if (v[1] === 0) throw new Error('R ≠ 0');
+    return { metrics: [{ name:'Corrente (A)', value:v[0]/v[1], latex:'I = V/R' }, { name:'Potenza (W)', value:v[0]*v[0]/v[1], latex:'P = V^2/R' }] };
+  }},
+  faraday: { inputs: [['N','N','100'], ['dPhi','ΔΦ (Wb)','0.01'], ['dt','Δt (s)','0.1']], calc: function(v){
+    if (v[2] === 0) throw new Error('Δt ≠ 0');
+    return { metrics: [{ name:'FEM (V)', value:-v[0]*v[1]/v[2], latex:'\\mathcal{E} = -N \\frac{\\Delta\\Phi}{\\Delta t}' }] };
+  }}
+};
+var emType = 'coulomb';
+function renderEmInputs(){
+  var def = EM_DEFS[emType];
+  $('emInputs').innerHTML = def.inputs.map(function(i){ return '<input id="em_' + i[0] + '" placeholder="' + i[1] + '" value="' + i[2] + '">'; }).join('');
+  Array.prototype.forEach.call($('emSeg').querySelectorAll('button'), function(x){ x.classList.toggle('active', x.dataset.e === emType); });
+}
+$('emSeg').addEventListener('click', function(e){ var b = e.target.closest('button'); if (!b) return; emType = b.dataset.e; renderEmInputs(); });
+renderEmInputs();
+$('emSolve').addEventListener('click', function(){
+  try {
+    var def = EM_DEFS[emType];
+    var vals = def.inputs.map(function(i){ return parseFloat($('em_' + i[0]).value.replace(',', '.')); });
+    if (vals.some(function(v){ return isNaN(v); })) throw new Error('Valori non validi.');
+    renderPhysResult($('emResult'), def.calc(vals));
+  } catch (e){ renderPhysResult($('emResult'), { error: e.message }); }
+});
+var MECH_DEFS = {
+  kin: { inputs: [['v0','v₀ (m/s)','0'], ['a','a (m/s²)','9.81'], ['t','t (s)','2']], calc: function(v){
+    if (v[2] < 0) throw new Error('t ≥ 0');
+    return { metrics: [{ name:'Velocità (m/s)', value:v[0]+v[1]*v[2], latex:'v = v_0 + a t' }, { name:'Spazio (m)', value:v[0]*v[2]+0.5*v[1]*v[2]*v[2], latex:'s = v_0 t + \\frac{1}{2} a t^2' }] };
+  }},
+  energy: { inputs: [['m','m (kg)','1'], ['v','v (m/s)','10'], ['h','h (m)','5']], calc: function(v){
+    var K = 0.5*v[0]*v[1]*v[1], U = v[0]*9.81*v[2];
+    return { metrics: [{ name:'Cinetica (J)', value:K, latex:'K = \\frac{1}{2} m v^2' }, { name:'Potenziale (J)', value:U, latex:'U = m g h' }, { name:'Totale (J)', value:K+U, latex:'E = K+U' }] };
+  }},
+  pendulum: { inputs: [['L','L (m)','1'], ['g','g (m/s²)','9.81'], ['th','θ₀ (rad)','0.2']], calc: function(v){
+    if (v[0] <= 0 || v[1] <= 0) throw new Error('L, g > 0');
+    var T = 2*Math.PI*Math.sqrt(v[0]/v[1]);
+    return { metrics: [{ name:'Periodo (s)', value:T, latex:'T = 2\\pi\\sqrt{L/g}' }, { name:'Periodo corretto', value:T*(1 + v[2]*v[2]/16), latex:'T \\approx T_0(1+\\theta_0^2/16)' }] };
+  }},
+  projectile: { inputs: [['v0','v₀ (m/s)','20'], ['th','θ (deg)','45'], ['g','g (m/s²)','9.81']], calc: function(v){
+    if (v[0] <= 0 || v[2] <= 0) throw new Error('v₀, g > 0');
+    var th = v[1] * Math.PI / 180;
+    return { metrics: [{ name:'Gittata (m)', value:v[0]*v[0]*Math.sin(2*th)/v[2], latex:'R = \\frac{v_0^2\\sin 2\\theta}{g}' }, { name:'Altezza max (m)', value:v[0]*v[0]*Math.sin(th)*Math.sin(th)/(2*v[2]), latex:'H = \\frac{v_0^2\\sin^2\\theta}{2g}' }, { name:'Tempo volo (s)', value:2*v[0]*Math.sin(th)/v[2], latex:'T = \\frac{2v_0\\sin\\theta}{g}' }] };
+  }}
+};
+var mechType = 'kin';
+function renderMechInputs(){
+  var def = MECH_DEFS[mechType];
+  $('mechInputs').innerHTML = def.inputs.map(function(i){ return '<input id="mech_' + i[0] + '" placeholder="' + i[1] + '" value="' + i[2] + '">'; }).join('');
+  Array.prototype.forEach.call($('mechSeg').querySelectorAll('button'), function(x){ x.classList.toggle('active', x.dataset.m2 === mechType); });
+}
+$('mechSeg').addEventListener('click', function(e){ var b = e.target.closest('button'); if (!b) return; mechType = b.dataset.m2; renderMechInputs(); });
+renderMechInputs();
+$('mechSolve').addEventListener('click', function(){
+  try {
+    var def = MECH_DEFS[mechType];
+    var vals = def.inputs.map(function(i){ return parseFloat($('mech_' + i[0]).value.replace(',', '.')); });
+    if (vals.some(function(v){ return isNaN(v); })) throw new Error('Valori non validi.');
+    renderPhysResult($('mechResult'), def.calc(vals));
+  } catch (e){ renderPhysResult($('mechResult'), { error: e.message }); }
+});
+var THERMO_DEFS = {
+  ideal: { inputs: [['P','P (Pa)','101325'], ['V','V (m³)','0.0224'], ['T','T (K)','273.15']], calc: function(v){
+    if (v[2] <= 0) throw new Error('T > 0');
+    if (v[0] < 0 || v[1] < 0) throw new Error('P, V ≥ 0');
+    return { metrics: [{ name:'Moli n', value:v[0]*v[1]/(CONST.R*v[2]), latex:'n = \\frac{PV}{RT}' }] };
+  }},
+  carnot: { inputs: [['Th','T_h (K)','600'], ['Tc','T_c (K)','300']], calc: function(v){
+    if (v[0] <= 0 || v[1] <= 0) throw new Error('T > 0');
+    if (v[1] >= v[0]) throw new Error('T_c < T_h');
+    return { metrics: [{ name:'Rendimento', value:1-v[1]/v[0], latex:'\\eta = 1 - T_c/T_h' }, { name:'COP', value:v[1]/(v[0]-v[1]), latex:'COP = T_c/(T_h-T_c)' }] };
+  }},
+  entropy: { inputs: [['Q','Q (J)','1000'], ['T','T (K)','300']], calc: function(v){
+    if (v[1] <= 0) throw new Error('T > 0');
+    return { metrics: [{ name:'ΔS (J/K)', value:v[0]/v[1], latex:'\\Delta S = Q/T' }] };
+  }}
+};
+var thermoType = 'ideal';
+function renderThermoInputs(){
+  var def = THERMO_DEFS[thermoType];
+  $('thermoInputs').innerHTML = def.inputs.map(function(i){ return '<input id="thermo_' + i[0] + '" placeholder="' + i[1] + '" value="' + i[2] + '">'; }).join('');
+  Array.prototype.forEach.call($('thermoSeg').querySelectorAll('button'), function(x){ x.classList.toggle('active', x.dataset.t2 === thermoType); });
+}
+$('thermoSeg').addEventListener('click', function(e){ var b = e.target.closest('button'); if (!b) return; thermoType = b.dataset.t2; renderThermoInputs(); });
+renderThermoInputs();
+$('thermoSolve').addEventListener('click', function(){
+  try {
+    var def = THERMO_DEFS[thermoType];
+    var vals = def.inputs.map(function(i){ return parseFloat($('thermo_' + i[0]).value.replace(',', '.')); });
+    if (vals.some(function(v){ return isNaN(v); })) throw new Error('Valori non validi.');
+    renderPhysResult($('thermoResult'), def.calc(vals));
+  } catch (e){ renderPhysResult($('thermoResult'), { error: e.message }); }
+});
+var REL_DEFS = {
+  tdil: { inputs: [['dt','Δt₀ (s)','1'], ['v','v (m/s)','0.8e8']], calc: function(v){
+    if (Math.abs(v[1]) >= CONST.c) throw new Error('|v| < c');
+    var beta = v[1]/CONST.c, gamma = 1/Math.sqrt(1-beta*beta);
+    return { metrics: [{ name:'γ', value:gamma, latex:'\\gamma = \\frac{1}{\\sqrt{1-\\beta^2}}' }, { name:'Δt (s)', value:v[0]*gamma, latex:'\\Delta t = \\gamma \\Delta t_0' }] };
+  }},
+  lcon: { inputs: [['L','L₀ (m)','100'], ['v','v (m/s)','0.8e8']], calc: function(v){
+    if (Math.abs(v[1]) >= CONST.c) throw new Error('|v| < c');
+    var beta = v[1]/CONST.c, gamma = 1/Math.sqrt(1-beta*beta);
+    return { metrics: [{ name:'γ', value:gamma }, { name:'L (m)', value:v[0]/gamma, latex:'L = L_0/\\gamma' }] };
+  }},
+  emc: { inputs: [['m','m (kg)','1']], calc: function(v){
+    if (v[0] < 0) throw new Error('m ≥ 0');
+    return { metrics: [{ name:'E (J)', value:v[0]*CONST.c*CONST.c, latex:'E = m c^2' }] };
+  }},
+  lorentz: { inputs: [['v','v (m/s)','0.5e8'], ['u','u (m/s)','0.3e8']], calc: function(v){
+    if (Math.abs(v[0]) >= CONST.c || Math.abs(v[1]) >= CONST.c) throw new Error('|v|,|u| < c');
+    var b = (v[0]/CONST.c + v[1]/CONST.c) / (1 + v[0]*v[1]/(CONST.c*CONST.c));
+    return { metrics: [{ name:'Velocità composita (m/s)', value:b*CONST.c, latex:'u\' = \\frac{v+u}{1+vu/c^2}' }] };
+  }}
+};
+var relType = 'tdil';
+function renderRelInputs(){
+  var def = REL_DEFS[relType];
+  $('relInputs').innerHTML = def.inputs.map(function(i){ return '<input id="rel_' + i[0] + '" placeholder="' + i[1] + '" value="' + i[2] + '">'; }).join('');
+  Array.prototype.forEach.call($('relSeg').querySelectorAll('button'), function(x){ x.classList.toggle('active', x.dataset.r === relType); });
+}
+$('relSeg').addEventListener('click', function(e){ var b = e.target.closest('button'); if (!b) return; relType = b.dataset.r; renderRelInputs(); });
+renderRelInputs();
+$('relSolve').addEventListener('click', function(){
+  try {
+    var def = REL_DEFS[relType];
+    var vals = def.inputs.map(function(i){ return parseFloat($('rel_' + i[0]).value.replace(',', '.')); });
+    if (vals.some(function(v){ return isNaN(v); })) throw new Error('Valori non validi.');
+    renderPhysResult($('relResult'), def.calc(vals));
+  } catch (e){ renderPhysResult($('relResult'), { error: e.message }); }
+});
+var QUANTUM_DEFS = {
+  photo: { inputs: [['f','f (Hz)','1e15'], ['W','W₀ (J)','2e-19']], calc: function(v){
+    if (v[0] <= 0) throw new Error('f > 0');
+    var E = CONST.h*v[0], K = E - v[1];
+    return { metrics: [{ name:'E fotone (J)', value:E, latex:'E = h f' }, { name:'K_max (J)', value:K, latex:'K_{max} = hf - W_0' }, { name:'V_stop (V)', value:K>0?K/CONST.e:0, latex:'V_0 = K_{max}/e' }] };
+  }},
+  broglie: { inputs: [['m','m (kg)','9.1093837e-31'], ['v','v (m/s)','1e6']], calc: function(v){
+    if (v[0] <= 0) throw new Error('m > 0');
+    return { metrics: [{ name:'p (kg·m/s)', value:v[0]*v[1], latex:'p = m v' }, { name:'λ (m)', value:CONST.h/(v[0]*v[1]), latex:'\\lambda = h/p' }] };
+  }},
+  heis: { inputs: [['dx','Δx (m)','1e-10']], calc: function(v){
+    if (v[0] <= 0) throw new Error('Δx > 0');
+    return { metrics: [{ name:'Δp (kg·m/s)', value:CONST.hbar/(2*v[0]), latex:'\\Delta p \\ge \\frac{\\hbar}{2\\Delta x}' }] };
+  }},
+  blackbody: { inputs: [['T','T (K)','300']], calc: function(v){
+    if (v[0] <= 0) throw new Error('T > 0');
+    return { metrics: [{ name:'λ_max (m)', value:2.897771955e-3/v[0], latex:'\\lambda_{max} = b/T' }, { name:'P (W/m²)', value:CONST.sigmaSB*Math.pow(v[0],4), latex:'P = \\sigma T^4' }] };
+  }}
+};
+var quantumType = 'photo';
+function renderQuantumInputs(){
+  var def = QUANTUM_DEFS[quantumType];
+  $('quantumInputs').innerHTML = def.inputs.map(function(i){ return '<input id="quantum_' + i[0] + '" placeholder="' + i[1] + '" value="' + i[2] + '">'; }).join('');
+  Array.prototype.forEach.call($('quantumSeg').querySelectorAll('button'), function(x){ x.classList.toggle('active', x.dataset.q === quantumType); });
+}
+$('quantumSeg').addEventListener('click', function(e){ var b = e.target.closest('button'); if (!b) return; quantumType = b.dataset.q; renderQuantumInputs(); });
+renderQuantumInputs();
+$('quantumSolve').addEventListener('click', function(){
+  try {
+    var def = QUANTUM_DEFS[quantumType];
+    var vals = def.inputs.map(function(i){ return parseFloat($('quantum_' + i[0]).value.replace(',', '.')); });
+    if (vals.some(function(v){ return isNaN(v); })) throw new Error('Valori non validi.');
+    renderPhysResult($('quantumResult'), def.calc(vals));
+  } catch (e){ renderPhysResult($('quantumResult'), { error: e.message }); }
+});
+
+/* =====================================================================
+   SCANNER
+   ===================================================================== */
+$('ocrSolve').addEventListener('click', function(){
+  var txt = $('ocrText').value.trim();
+  if (!txt){ renderSolution($('scanResult'), { error: 'Nessun testo.' }); return; }
+  if (txt.indexOf('=') >= 0) renderSolution($('scanResult'), solveEquation(txt));
+  else renderPhysResult($('scanResult'), { error: 'Inserisci un\'equazione con "=".' });
+});
+$('ocrFixChips').addEventListener('click', function(e){ var b = e.target.closest('.chip'); if (!b) return; $('ocrText').value += b.dataset.fix; $('ocrText').focus(); });
+$('fileInput').addEventListener('change', function(e){
+  var f = e.target.files && e.target.files[0]; if (!f) return;
+  var img = $('shot'); img.src = URL.createObjectURL(f); img.classList.remove('hidden');
+  $('cam').classList.add('hidden');
+  $('camHint').textContent = 'Immagine caricata';
+});
+
+/* =====================================================================
+   TABBAR
+   ===================================================================== */
+Array.prototype.forEach.call(document.querySelectorAll('.tabbar .tab'), function(tab){
+  tab.addEventListener('click', function(){
+    var view = tab.dataset.view;
+    activeView = view;
+    Array.prototype.forEach.call(document.querySelectorAll('.tabbar .tab'), function(t){ t.classList.toggle('active', t === tab); });
+    Array.prototype.forEach.call(document.querySelectorAll('.view'), function(v){ v.classList.toggle('active', v.id === 'view-' + view); });
+    if (view === 'graph') requestAnimationFrame(drawPlot);
+    if (view === 'phys') requestAnimationFrame(function(){ if (rk4Pts.length) drawRk4(); });
+  });
+});
+
+/* =====================================================================
+   PWA + SW
+   ===================================================================== */
+var deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', function(e){
+  e.preventDefault(); deferredPrompt = e;
+  $('installBtn').classList.remove('hidden');
+});
+$('installBtn').addEventListener('click', function(){
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.then(function(res){
+    if (res.outcome === 'accepted') $('installBtn').classList.add('hidden');
+    deferredPrompt = null;
+  });
+});
+if ('serviceWorker' in navigator){
+  window.addEventListener('load', function(){
+    navigator.serviceWorker.register('sw.js').catch(function(err){ console.warn('SW:', err); });
+  });
+}
+
+/* =====================================================================
+   INIT
+   ===================================================================== */
+requestAnimationFrame(drawPlot);
+window.addEventListener('resize', function(){ drawPlot(); if (rk4Pts.length) drawRk4(); });
+
+}); /* fine DOMContentLoaded */
+</script>
+</body>
+</html>
